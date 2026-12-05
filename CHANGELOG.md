@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.1](https://github.com/actions/create-github-app-token/compare/v3.4.0...v3.4.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump p-retry from 8.0.1 to 9.0.0 ([#418](https://github.com/actions/create-github-app-token/issues/418)) ([dfd707c](https://github.com/actions/create-github-app-token/commit/dfd707cab9acab8d10acd802f1cde7a30f17d644))
+
 ## [3.4.0](https://github.com/actions/create-github-app-token/compare/v3.3.0...v3.4.0) (2026-11-18)
 
 
