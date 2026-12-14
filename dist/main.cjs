@@ -23995,26 +23995,52 @@ async function pRetry(input, options = {}) {
 async function createOidcAuth(clientId, core, request2) {
   const audience = `${process.env.GITHUB_SERVER_URL || "https://github.com"}/login/oauth`;
   const token = await core.getIDToken(audience);
-  const auth5 = async ({ installationId, repositoryNames, permissions }) => {
-    const { data } = await request2(
-      "POST /app/installations/{installation_id}/access_tokens{?client_id}",
-      {
-        installation_id: installationId,
-        client_id: clientId,
-        repositories: repositoryNames,
-        permissions,
-        headers: { authorization: `Bearer ${token}` }
-      }
-    );
-    return { token: data.token, expiresAt: data.expires_at };
+  const decodeJwtClaims = (error2) => {
+    if (error2?.status !== 401) {
+      return error2;
+    }
+    const segments = token.split(".");
+    if (segments.length !== 3 || !segments[1]) {
+      return error2;
+    }
+    try {
+      const payload = segments[1];
+      const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+      error2.message = `${error2.message}
+OIDC JWT claims:
+${JSON.stringify(claims, null, 2)}`;
+    } catch {
+    }
+    return error2;
   };
-  auth5.hook = (hookRequest, route, parameters) => {
-    const endpoint2 = hookRequest.endpoint(route, parameters);
-    const url = new URL(endpoint2.url);
-    url.searchParams.set("client_id", clientId);
-    endpoint2.url = url.toString();
-    endpoint2.headers.authorization = `Bearer ${token}`;
-    return hookRequest(endpoint2);
+  const auth5 = async ({ installationId, repositoryNames, permissions }) => {
+    try {
+      const { data } = await request2(
+        "POST /app/installations/{installation_id}/access_tokens{?client_id}",
+        {
+          installation_id: installationId,
+          client_id: clientId,
+          repositories: repositoryNames,
+          permissions,
+          headers: { authorization: `Bearer ${token}` }
+        }
+      );
+      return { token: data.token, expiresAt: data.expires_at };
+    } catch (error2) {
+      throw decodeJwtClaims(error2);
+    }
+  };
+  auth5.hook = async (hookRequest, route, parameters) => {
+    try {
+      const endpoint2 = hookRequest.endpoint(route, parameters);
+      const url = new URL(endpoint2.url);
+      url.searchParams.set("client_id", clientId);
+      endpoint2.url = url.toString();
+      endpoint2.headers.authorization = `Bearer ${token}`;
+      return await hookRequest(endpoint2);
+    } catch (error2) {
+      throw decodeJwtClaims(error2);
+    }
   };
   return auth5;
 }
