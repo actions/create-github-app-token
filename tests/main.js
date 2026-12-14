@@ -64,7 +64,7 @@ async function startOidcServer() {
     response.writeHead(authorized ? 200 : 401, {
       "content-type": "application/json",
     });
-    response.end(JSON.stringify(authorized ? { value: "oidc-token" } : { message: "Unauthorized" }));
+    response.end(JSON.stringify(authorized ? { value: process.env.OIDC_TEST_TOKEN || "oidc-token" } : { message: "Unauthorized" }));
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(undefined)));
   const { port } = /** @type {import("node:net").AddressInfo} */ (server.address());
