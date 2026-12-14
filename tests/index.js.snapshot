@@ -189,7 +189,14 @@ No 'private-key' provided; authenticating with GitHub Actions OIDC.
 ::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
 ::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
 Failed to create token for "actions/create-github-app-token" (attempt 1): Unauthorized
-::error::Unauthorized%0AOIDC JWT claims:%0A{%0A  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",%0A  "aud": "https://github.com/login/oauth",%0A  "repository": "actions/create-github-app-token"%0A}
+::group::OIDC token claims
+{
+  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
+  "aud": "https://github.com/login/oauth",
+  "repository": "actions/create-github-app-token"
+}
+::endgroup::
+::error::Unauthorized (see "OIDC token claims" in the step log)
 --- OIDC REQUESTS ---
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
 --- REQUESTS ---
@@ -263,7 +270,14 @@ No 'private-key' provided; authenticating with GitHub Actions OIDC.
 ::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
 ::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
 Failed to create token for "smockle" (attempt 1): Unauthorized
-::error::Unauthorized%0AOIDC JWT claims:%0A{%0A  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",%0A  "aud": "https://github.com/login/oauth",%0A  "repository": "actions/create-github-app-token"%0A}
+::group::OIDC token claims
+{
+  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
+  "aud": "https://github.com/login/oauth",
+  "repository": "actions/create-github-app-token"
+}
+::endgroup::
+::error::Unauthorized (see "OIDC token claims" in the step log)
 --- OIDC REQUESTS ---
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
 --- REQUESTS ---

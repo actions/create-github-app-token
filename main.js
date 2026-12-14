@@ -59,11 +59,16 @@ async function run() {
 
 // Export promise for testing
 export default run().catch((error) => {
-  const claims = error?.oidcJwtClaims;
-  const message = claims
-    ? `${error.message}\nOIDC JWT claims:\n${JSON.stringify(claims, null, 2)}`
-    : error.message;
-
   console.error(error);
+
+  let message = error.message;
+  if (error.oidcJwtClaims) {
+    const groupName = "OIDC token claims";
+    core.startGroup(groupName);
+    core.info(JSON.stringify(error.oidcJwtClaims, null, 2));
+    core.endGroup();
+    message += ` (see "${groupName}" in the step log)`;
+  }
+
   core.setFailed(message);
 });
