@@ -64,5 +64,6 @@ export default run().catch((error) => {
     ? `${error.message}\nOIDC JWT claims:\n${JSON.stringify(claims, null, 2)}`
     : error.message;
 
+  console.error(error);
   core.setFailed(message);
 });

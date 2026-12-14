@@ -24006,7 +24006,7 @@ async function createOidcAuth(clientId, core, request2) {
     try {
       const payload = segments[1];
       const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-      error2.oidcJwtClaims = claims;
+      Object.defineProperty(error2, "oidcJwtClaims", { value: claims });
     } catch {
     }
     return error2;
@@ -24306,6 +24306,7 @@ var main_default = run().catch((error2) => {
   const message = claims ? `${error2.message}
 OIDC JWT claims:
 ${JSON.stringify(claims, null, 2)}` : error2.message;
+  console.error(error2);
   setFailed(message);
 });
 /*! Bundled license information:

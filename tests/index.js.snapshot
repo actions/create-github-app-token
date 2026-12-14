@@ -73,6 +73,10 @@ POST /app/installations/123456/access_tokens
 null
 `;
 
+exports[`main-enterprise-installation-not-found.test.js > stderr 1`] = `
+[Error: No enterprise installation found matching the enterprise slug "test-enterprise".]
+`;
+
 exports[`main-enterprise-installation-not-found.test.js > stdout 1`] = `
 Creating enterprise installation token for enterprise "test-enterprise".
 Failed to create token for enterprise "test-enterprise" (attempt 1): No enterprise installation found matching the enterprise slug "test-enterprise".
@@ -81,8 +85,16 @@ Failed to create token for enterprise "test-enterprise" (attempt 1): No enterpri
 GET /enterprises/test-enterprise/installation
 `;
 
+exports[`main-enterprise-mutual-exclusivity-owner.test.js > stderr 1`] = `
+[Error: Cannot use 'enterprise' input with 'owner' or 'repositories' inputs]
+`;
+
 exports[`main-enterprise-mutual-exclusivity-owner.test.js > stdout 1`] = `
 ::error::Cannot use 'enterprise' input with 'owner' or 'repositories' inputs
+`;
+
+exports[`main-enterprise-mutual-exclusivity-repositories.test.js > stderr 1`] = `
+[Error: Cannot use 'enterprise' input with 'owner' or 'repositories' inputs]
 `;
 
 exports[`main-enterprise-mutual-exclusivity-repositories.test.js > stdout 1`] = `
@@ -123,6 +135,10 @@ POST /app/installations/123456/access_tokens
 {"permissions":{"enterprise_custom_properties_for_organizations":"read"}}
 `;
 
+exports[`main-missing-client-and-app-id.test.js > stderr 1`] = `
+The 'client-id' (or deprecated 'app-id') input must be set to a non-empty string. If using a secret or variable, ensure it is available in this workflow context.
+`;
+
 exports[`main-missing-client-and-app-id.test.js > stdout 1`] = `
 ::error::The 'client-id' (or deprecated 'app-id') input must be set to a non-empty string. If using a secret or variable, ensure it is available in this workflow context.
 `;
@@ -131,12 +147,40 @@ exports[`main-missing-owner.test.js > stderr 1`] = `
 GITHUB_REPOSITORY_OWNER missing, must be set to '<owner>'
 `;
 
+exports[`main-missing-private-key.test.js > stderr 1`] = `
+The 'private-key' input must be set to a non-empty string, or the workflow must have 'id-token: write' permissions to authenticate with OIDC. If using a secret or variable, ensure it is available in this workflow context.
+`;
+
 exports[`main-missing-private-key.test.js > stdout 1`] = `
 ::error::The 'private-key' input must be set to a non-empty string, or the workflow must have 'id-token: write' permissions to authenticate with OIDC. If using a secret or variable, ensure it is available in this workflow context.
 `;
 
 exports[`main-missing-repository.test.js > stderr 1`] = `
 GITHUB_REPOSITORY missing, must be set to '<owner>/<repo>'
+`;
+
+exports[`main-oidc-401-access-token.test.js > stderr 1`] = `
+[RequestError [HttpError]: Unauthorized] {
+  status: [33m401[39m,
+  request: {
+    method: [32m'POST'[39m,
+    url: [32m'https://api.github.com/app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef'[39m,
+    headers: {
+      accept: [32m'application/vnd.github.v3+json'[39m,
+      [32m'user-agent'[39m: [32m'actions/create-github-app-token'[39m,
+      authorization: [32m'Bearer [REDACTED]'[39m,
+      [32m'content-type'[39m: [32m'application/json; charset=utf-8'[39m
+    },
+    body: [Object: null prototype] { repositories: [36m[Array][39m }
+  },
+  response: {
+    url: [32m'https://api.github.com/app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef'[39m,
+    status: [33m401[39m,
+    headers: { [32m'content-type'[39m: [32m'application/json'[39m },
+    data: { message: [32m'Unauthorized'[39m }
+  },
+  [cause]: [90mundefined[39m
+}
 `;
 
 exports[`main-oidc-401-access-token.test.js > stdout 1`] = `
@@ -154,6 +198,29 @@ POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
 {"repositories":["create-github-app-token"]}
 `;
 
+exports[`main-oidc-401-malformed-token.test.js > stderr 1`] = `
+[RequestError [HttpError]: Unauthorized] {
+  status: [33m401[39m,
+  request: {
+    method: [32m'GET'[39m,
+    url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
+    headers: {
+      accept: [32m'application/vnd.github.v3+json'[39m,
+      [32m'user-agent'[39m: [32m'actions/create-github-app-token'[39m,
+      authorization: [32m'Bearer [REDACTED]'[39m
+    },
+    request: { hook: [36m[AsyncFunction (anonymous)][39m }
+  },
+  response: {
+    url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
+    status: [33m401[39m,
+    headers: { [32m'content-type'[39m: [32m'application/json'[39m },
+    data: { message: [32m'Unauthorized'[39m }
+  },
+  [cause]: [90mundefined[39m
+}
+`;
+
 exports[`main-oidc-401-malformed-token.test.js > stdout 1`] = `
 Input 'repositories' is not set. Creating token for all repositories owned by smockle.
 No 'private-key' provided; authenticating with GitHub Actions OIDC.
@@ -165,6 +232,29 @@ Failed to create token for "smockle" (attempt 1): Unauthorized
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
 --- REQUESTS ---
 GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
+`;
+
+exports[`main-oidc-401.test.js > stderr 1`] = `
+[RequestError [HttpError]: Unauthorized] {
+  status: [33m401[39m,
+  request: {
+    method: [32m'GET'[39m,
+    url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
+    headers: {
+      accept: [32m'application/vnd.github.v3+json'[39m,
+      [32m'user-agent'[39m: [32m'actions/create-github-app-token'[39m,
+      authorization: [32m'Bearer [REDACTED]'[39m
+    },
+    request: { hook: [36m[AsyncFunction (anonymous)][39m }
+  },
+  response: {
+    url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
+    status: [33m401[39m,
+    headers: { [32m'content-type'[39m: [32m'application/json'[39m },
+    data: { message: [32m'Unauthorized'[39m }
+  },
+  [cause]: [90mundefined[39m
+}
 `;
 
 exports[`main-oidc-401.test.js > stdout 1`] = `
@@ -202,8 +292,16 @@ POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
 null
 `;
 
+exports[`main-oidc-enterprise-requires-private-key.test.js > stderr 1`] = `
+The 'enterprise' input requires 'private-key'; OIDC authentication is not supported for enterprise installations.
+`;
+
 exports[`main-oidc-enterprise-requires-private-key.test.js > stdout 1`] = `
 ::error::The 'enterprise' input requires 'private-key'; OIDC authentication is not supported for enterprise installations.
+`;
+
+exports[`main-oidc-missing-client-id.test.js > stderr 1`] = `
+The 'client-id' input is required for OIDC authentication. The deprecated 'app-id' input is only supported with 'private-key'.
 `;
 
 exports[`main-oidc-missing-client-id.test.js > stdout 1`] = `
@@ -249,6 +347,10 @@ POST /app/installations/123456/access_tokens
 {"repositories":["create-github-app-token"]}
 `;
 
+exports[`main-proxy-requires-native-support.test.js > stderr 1`] = `
+A proxy environment variable is set, but Node.js native proxy support is not enabled. Set NODE_USE_ENV_PROXY=1 for this action step.
+`;
+
 exports[`main-proxy-requires-native-support.test.js > stdout 1`] = `
 ::error::A proxy environment variable is set, but Node.js native proxy support is not enabled. Set NODE_USE_ENV_PROXY=1 for this action step.
 `;
@@ -275,6 +377,29 @@ GET /repos/actions/failed-repo/installation
 GET /repos/actions/failed-repo/installation
 POST /app/installations/123456/access_tokens
 {"repositories":["failed-repo"]}
+`;
+
+exports[`main-token-get-owner-set-client-error.test.js > stderr 1`] = `
+[RequestError [HttpError]: Forbidden] {
+  status: [33m403[39m,
+  request: {
+    method: [32m'GET'[39m,
+    url: [32m'https://api.github.com/users/smockle/installation'[39m,
+    headers: {
+      accept: [32m'application/vnd.github.v3+json'[39m,
+      [32m'user-agent'[39m: [32m'actions/create-github-app-token'[39m,
+      authorization: [32m'bearer [REDACTED]'[39m
+    },
+    request: { hook: [36m[Function: bound hook] AsyncFunction[39m }
+  },
+  response: {
+    url: [32m'https://api.github.com/users/smockle/installation'[39m,
+    status: [33m403[39m,
+    headers: { [32m'content-type'[39m: [32m'application/json'[39m },
+    data: { message: [32m'Forbidden'[39m }
+  },
+  [cause]: [90mundefined[39m
+}
 `;
 
 exports[`main-token-get-owner-set-client-error.test.js > stdout 1`] = `
@@ -342,6 +467,10 @@ POST /app/installations/123456/access_tokens
 {"repositories":["create-github-app-token"]}
 `;
 
+exports[`main-token-get-owner-set-repo-invalid-format.test.js > stderr 1`] = `
+[Error: Invalid repository 'octocat/hello-world/extra'. Expected 'repository' or 'owner/repository'.]
+`;
+
 exports[`main-token-get-owner-set-repo-invalid-format.test.js > stdout 1`] = `
 ::error::Invalid repository 'octocat/hello-world/extra'. Expected 'repository' or 'owner/repository'.
 `;
@@ -383,6 +512,10 @@ Inputs 'owner' and 'repositories' are set. Creating token for the following repo
 GET /repos/actions/toolkit/installation
 POST /app/installations/123456/access_tokens
 {"repositories":["toolkit","checkout"]}
+`;
+
+exports[`main-token-get-owner-set-repo-owner-mismatch.test.js > stderr 1`] = `
+[Error: Repository 'octocat/hello-world' includes owner 'octocat', which does not match the resolved owner 'actions'.]
 `;
 
 exports[`main-token-get-owner-set-repo-owner-mismatch.test.js > stdout 1`] = `
@@ -481,6 +614,10 @@ No 'owner' input provided. Using default owner 'actions' to create token for the
 GET /repos/actions/create-github-app-token/installation
 POST /app/installations/123456/access_tokens
 {"repositories":["create-github-app-token","toolkit"]}
+`;
+
+exports[`main-token-get-owner-unset-repo-owner-mismatch.test.js > stderr 1`] = `
+[Error: Repository 'octocat/hello-world' includes owner 'octocat', which does not match the resolved owner 'actions'.]
 `;
 
 exports[`main-token-get-owner-unset-repo-owner-mismatch.test.js > stdout 1`] = `
