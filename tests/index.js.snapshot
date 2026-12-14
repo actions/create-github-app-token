@@ -159,15 +159,15 @@ exports[`main-missing-repository.test.js > stderr 1`] = `
 GITHUB_REPOSITORY missing, must be set to '<owner>/<repo>'
 `;
 
-exports[`main-oidc-403-access-token.test.js > stderr 1`] = `
-[RequestError [HttpError]: Forbidden
+exports[`main-oidc-401-access-token.test.js > stderr 1`] = `
+[RequestError [HttpError]: Unauthorized
 OIDC JWT claims:
 {
   "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
   "aud": "https://github.com/login/oauth",
   "repository": "actions/create-github-app-token"
 }] {
-  status: [33m403[39m,
+  status: [33m401[39m,
   request: {
     method: [32m'POST'[39m,
     url: [32m'https://api.github.com/app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef'[39m,
@@ -181,27 +181,27 @@ OIDC JWT claims:
   },
   response: {
     url: [32m'https://api.github.com/app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef'[39m,
-    status: [33m403[39m,
+    status: [33m401[39m,
     headers: { [32m'content-type'[39m: [32m'application/json'[39m },
-    data: { message: [32m'Forbidden'[39m }
+    data: { message: [32m'Unauthorized'[39m }
   },
   [cause]: [90mundefined[39m
 }
 `;
 
-exports[`main-oidc-403-access-token.test.js > stdout 1`] = `
+exports[`main-oidc-401-access-token.test.js > stdout 1`] = `
 Inputs 'owner' and 'repositories' are not set. Creating token for this repository (actions/create-github-app-token).
 No 'private-key' provided; authenticating with GitHub Actions OIDC.
 ::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
 ::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
-Failed to create token for "actions/create-github-app-token" (attempt 1): Forbidden
+Failed to create token for "actions/create-github-app-token" (attempt 1): Unauthorized
 OIDC JWT claims:
 {
   "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
   "aud": "https://github.com/login/oauth",
   "repository": "actions/create-github-app-token"
 }
-::error::Forbidden%0AOIDC JWT claims:%0A{%0A  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",%0A  "aud": "https://github.com/login/oauth",%0A  "repository": "actions/create-github-app-token"%0A}
+::error::Unauthorized%0AOIDC JWT claims:%0A{%0A  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",%0A  "aud": "https://github.com/login/oauth",%0A  "repository": "actions/create-github-app-token"%0A}
 --- OIDC REQUESTS ---
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
 --- REQUESTS ---
@@ -210,9 +210,9 @@ POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
 {"repositories":["create-github-app-token"]}
 `;
 
-exports[`main-oidc-403-malformed-token.test.js > stderr 1`] = `
-[RequestError [HttpError]: Forbidden] {
-  status: [33m403[39m,
+exports[`main-oidc-401-malformed-token.test.js > stderr 1`] = `
+[RequestError [HttpError]: Unauthorized] {
+  status: [33m401[39m,
   request: {
     method: [32m'GET'[39m,
     url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
@@ -225,36 +225,36 @@ exports[`main-oidc-403-malformed-token.test.js > stderr 1`] = `
   },
   response: {
     url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
-    status: [33m403[39m,
+    status: [33m401[39m,
     headers: { [32m'content-type'[39m: [32m'application/json'[39m },
-    data: { message: [32m'Forbidden'[39m }
+    data: { message: [32m'Unauthorized'[39m }
   },
   [cause]: [90mundefined[39m
 }
 `;
 
-exports[`main-oidc-403-malformed-token.test.js > stdout 1`] = `
+exports[`main-oidc-401-malformed-token.test.js > stdout 1`] = `
 Input 'repositories' is not set. Creating token for all repositories owned by smockle.
 No 'private-key' provided; authenticating with GitHub Actions OIDC.
 ::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
 ::add-mask::not-a-jwt
-Failed to create token for "smockle" (attempt 1): Forbidden
-::error::Forbidden
+Failed to create token for "smockle" (attempt 1): Unauthorized
+::error::Unauthorized
 --- OIDC REQUESTS ---
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
 --- REQUESTS ---
 GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
 `;
 
-exports[`main-oidc-403.test.js > stderr 1`] = `
-[RequestError [HttpError]: Forbidden
+exports[`main-oidc-401.test.js > stderr 1`] = `
+[RequestError [HttpError]: Unauthorized
 OIDC JWT claims:
 {
   "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
   "aud": "https://github.com/login/oauth",
   "repository": "actions/create-github-app-token"
 }] {
-  status: [33m403[39m,
+  status: [33m401[39m,
   request: {
     method: [32m'GET'[39m,
     url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
@@ -267,27 +267,27 @@ OIDC JWT claims:
   },
   response: {
     url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
-    status: [33m403[39m,
+    status: [33m401[39m,
     headers: { [32m'content-type'[39m: [32m'application/json'[39m },
-    data: { message: [32m'Forbidden'[39m }
+    data: { message: [32m'Unauthorized'[39m }
   },
   [cause]: [90mundefined[39m
 }
 `;
 
-exports[`main-oidc-403.test.js > stdout 1`] = `
+exports[`main-oidc-401.test.js > stdout 1`] = `
 Input 'repositories' is not set. Creating token for all repositories owned by smockle.
 No 'private-key' provided; authenticating with GitHub Actions OIDC.
 ::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
 ::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
-Failed to create token for "smockle" (attempt 1): Forbidden
+Failed to create token for "smockle" (attempt 1): Unauthorized
 OIDC JWT claims:
 {
   "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
   "aud": "https://github.com/login/oauth",
   "repository": "actions/create-github-app-token"
 }
-::error::Forbidden%0AOIDC JWT claims:%0A{%0A  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",%0A  "aud": "https://github.com/login/oauth",%0A  "repository": "actions/create-github-app-token"%0A}
+::error::Unauthorized%0AOIDC JWT claims:%0A{%0A  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",%0A  "aud": "https://github.com/login/oauth",%0A  "repository": "actions/create-github-app-token"%0A}
 --- OIDC REQUESTS ---
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
 --- REQUESTS ---

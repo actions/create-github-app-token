@@ -1,6 +1,6 @@
 import { OIDC_ENV, test } from "./main.js";
 
-// Verify OIDC 403 failures from installation access-token creation include JWT claims.
+// Verify OIDC 401 failures from installation access-token creation include JWT claims.
 await test((mockPool) => {
   const payload = Buffer.from(JSON.stringify({
     sub: "repo:actions/create-github-app-token:ref:refs/heads/main",
@@ -34,8 +34,8 @@ await test((mockPool) => {
       },
     })
     .reply(
-      403,
-      { message: "Forbidden" },
+      401,
+      { message: "Unauthorized" },
       { headers: { "content-type": "application/json" } },
     );
 }, OIDC_ENV);

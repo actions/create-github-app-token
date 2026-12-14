@@ -1,6 +1,6 @@
 import { OIDC_ENV, test } from "./main.js";
 
-// Verify malformed OIDC tokens preserve the original 403 without adding claims.
+// Verify malformed OIDC tokens preserve the original 401 without adding claims.
 await test((mockPool) => {
   process.env.OIDC_TEST_TOKEN = "not-a-jwt";
   process.env.INPUT_OWNER = "smockle";
@@ -16,8 +16,8 @@ await test((mockPool) => {
       },
     })
     .reply(
-      403,
-      { message: "Forbidden" },
+      401,
+      { message: "Unauthorized" },
       { headers: { "content-type": "application/json" } },
     );
 }, OIDC_ENV);
