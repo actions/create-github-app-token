@@ -59,7 +59,10 @@ async function run() {
 
 // Export promise for testing
 export default run().catch((error) => {
-  /* c8 ignore next 3 */
-  console.error(error);
-  core.setFailed(error.message);
+  const claims = error?.oidcJwtClaims;
+  const message = claims
+    ? `${error.message}\nOIDC JWT claims:\n${JSON.stringify(claims, null, 2)}`
+    : error.message;
+
+  core.setFailed(message);
 });
