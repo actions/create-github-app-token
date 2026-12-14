@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import { snapshot, test } from "node:test";
 
 const execFileAsync = promisify(execFile);
+const stripAnsi = (text) => text.replace(/\u001B\[[0-?]*[ -/]*[@-~]/g, "");
 
 // Serialize strings as-is so multiline output is human-readable in snapshots
 snapshot.setDefaultSnapshotSerializers([
@@ -60,8 +61,8 @@ for (const file of testFiles) {
 
       ({ stderr, stdout } = error);
     }
-    const trimmedStderr = stderr.replace(/\r?\n$/, "");
-    const trimmedStdout = stdout.replace(/\r?\n$/, "");
+    const trimmedStderr = stripAnsi(stderr).replace(/\r?\n$/, "");
+    const trimmedStdout = stripAnsi(stdout).replace(/\r?\n$/, "");
     await t.test("stderr", (t) => {
       if (trimmedStderr) t.assert.snapshot(trimmedStderr);
       else t.assert.strictEqual(trimmedStderr, "");

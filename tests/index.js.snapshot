@@ -161,25 +161,25 @@ GITHUB_REPOSITORY missing, must be set to '<owner>/<repo>'
 
 exports[`main-oidc-401-access-token.test.js > stderr 1`] = `
 [RequestError [HttpError]: Unauthorized] {
-  status: [33m401[39m,
+  status: 401,
   request: {
-    method: [32m'POST'[39m,
-    url: [32m'https://api.github.com/app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef'[39m,
+    method: 'POST',
+    url: 'https://api.github.com/app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef',
     headers: {
-      accept: [32m'application/vnd.github.v3+json'[39m,
-      [32m'user-agent'[39m: [32m'actions/create-github-app-token'[39m,
-      authorization: [32m'Bearer [REDACTED]'[39m,
-      [32m'content-type'[39m: [32m'application/json; charset=utf-8'[39m
+      accept: 'application/vnd.github.v3+json',
+      'user-agent': 'actions/create-github-app-token',
+      authorization: 'Bearer [REDACTED]',
+      'content-type': 'application/json; charset=utf-8'
     },
-    body: [Object: null prototype] { repositories: [36m[Array][39m }
+    body: [Object: null prototype] { repositories: [Array] }
   },
   response: {
-    url: [32m'https://api.github.com/app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef'[39m,
-    status: [33m401[39m,
-    headers: { [32m'content-type'[39m: [32m'application/json'[39m },
-    data: { message: [32m'Unauthorized'[39m }
+    url: 'https://api.github.com/app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef',
+    status: 401,
+    headers: { 'content-type': 'application/json' },
+    data: { message: 'Unauthorized' }
   },
-  [cause]: [90mundefined[39m
+  [cause]: undefined
 }
 `;
 
@@ -200,24 +200,24 @@ POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
 
 exports[`main-oidc-401-malformed-token.test.js > stderr 1`] = `
 [RequestError [HttpError]: Unauthorized] {
-  status: [33m401[39m,
+  status: 401,
   request: {
-    method: [32m'GET'[39m,
-    url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
+    method: 'GET',
+    url: 'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef',
     headers: {
-      accept: [32m'application/vnd.github.v3+json'[39m,
-      [32m'user-agent'[39m: [32m'actions/create-github-app-token'[39m,
-      authorization: [32m'Bearer [REDACTED]'[39m
+      accept: 'application/vnd.github.v3+json',
+      'user-agent': 'actions/create-github-app-token',
+      authorization: 'Bearer [REDACTED]'
     },
-    request: { hook: [36m[AsyncFunction (anonymous)][39m }
+    request: { hook: [AsyncFunction (anonymous)] }
   },
   response: {
-    url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
-    status: [33m401[39m,
-    headers: { [32m'content-type'[39m: [32m'application/json'[39m },
-    data: { message: [32m'Unauthorized'[39m }
+    url: 'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef',
+    status: 401,
+    headers: { 'content-type': 'application/json' },
+    data: { message: 'Unauthorized' }
   },
-  [cause]: [90mundefined[39m
+  [cause]: undefined
 }
 `;
 
@@ -236,24 +236,24 @@ GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
 
 exports[`main-oidc-401.test.js > stderr 1`] = `
 [RequestError [HttpError]: Unauthorized] {
-  status: [33m401[39m,
+  status: 401,
   request: {
-    method: [32m'GET'[39m,
-    url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
+    method: 'GET',
+    url: 'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef',
     headers: {
-      accept: [32m'application/vnd.github.v3+json'[39m,
-      [32m'user-agent'[39m: [32m'actions/create-github-app-token'[39m,
-      authorization: [32m'Bearer [REDACTED]'[39m
+      accept: 'application/vnd.github.v3+json',
+      'user-agent': 'actions/create-github-app-token',
+      authorization: 'Bearer [REDACTED]'
     },
-    request: { hook: [36m[AsyncFunction (anonymous)][39m }
+    request: { hook: [AsyncFunction (anonymous)] }
   },
   response: {
-    url: [32m'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef'[39m,
-    status: [33m401[39m,
-    headers: { [32m'content-type'[39m: [32m'application/json'[39m },
-    data: { message: [32m'Unauthorized'[39m }
+    url: 'https://api.github.com/users/smockle/installation?client_id=Iv1.0123456789abcdef',
+    status: 401,
+    headers: { 'content-type': 'application/json' },
+    data: { message: 'Unauthorized' }
   },
-  [cause]: [90mundefined[39m
+  [cause]: undefined
 }
 `;
 
@@ -381,24 +381,24 @@ POST /app/installations/123456/access_tokens
 
 exports[`main-token-get-owner-set-client-error.test.js > stderr 1`] = `
 [RequestError [HttpError]: Forbidden] {
-  status: [33m403[39m,
+  status: 403,
   request: {
-    method: [32m'GET'[39m,
-    url: [32m'https://api.github.com/users/smockle/installation'[39m,
+    method: 'GET',
+    url: 'https://api.github.com/users/smockle/installation',
     headers: {
-      accept: [32m'application/vnd.github.v3+json'[39m,
-      [32m'user-agent'[39m: [32m'actions/create-github-app-token'[39m,
-      authorization: [32m'bearer [REDACTED]'[39m
+      accept: 'application/vnd.github.v3+json',
+      'user-agent': 'actions/create-github-app-token',
+      authorization: 'bearer [REDACTED]'
     },
-    request: { hook: [36m[Function: bound hook] AsyncFunction[39m }
+    request: { hook: [Function: bound hook] AsyncFunction }
   },
   response: {
-    url: [32m'https://api.github.com/users/smockle/installation'[39m,
-    status: [33m403[39m,
-    headers: { [32m'content-type'[39m: [32m'application/json'[39m },
-    data: { message: [32m'Forbidden'[39m }
+    url: 'https://api.github.com/users/smockle/installation',
+    status: 403,
+    headers: { 'content-type': 'application/json' },
+    data: { message: 'Forbidden' }
   },
-  [cause]: [90mundefined[39m
+  [cause]: undefined
 }
 `;
 
