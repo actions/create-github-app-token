@@ -23995,50 +23995,26 @@ async function pRetry(input, options = {}) {
 async function createOidcAuth(clientId, core, request2) {
   const audience = `${process.env.GITHUB_SERVER_URL || "https://github.com"}/login/oauth`;
   const token = await core.getIDToken(audience);
-  const decodeJwtClaims = (error2) => {
-    if (error2?.status !== 401) {
-      return error2;
-    }
-    const segments = token.split(".");
-    if (segments.length !== 3 || !segments[1]) {
-      return error2;
-    }
-    try {
-      const payload = segments[1];
-      const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-      Object.defineProperty(error2, "oidcJwtClaims", { value: claims });
-    } catch {
-    }
-    return error2;
-  };
   const auth5 = async ({ installationId, repositoryNames, permissions }) => {
-    try {
-      const { data } = await request2(
-        "POST /app/installations/{installation_id}/access_tokens{?client_id}",
-        {
-          installation_id: installationId,
-          client_id: clientId,
-          repositories: repositoryNames,
-          permissions,
-          headers: { authorization: `Bearer ${token}` }
-        }
-      );
-      return { token: data.token, expiresAt: data.expires_at };
-    } catch (error2) {
-      throw decodeJwtClaims(error2);
-    }
+    const { data } = await request2(
+      "POST /app/installations/{installation_id}/access_tokens{?client_id}",
+      {
+        installation_id: installationId,
+        client_id: clientId,
+        repositories: repositoryNames,
+        permissions,
+        headers: { authorization: `Bearer ${token}` }
+      }
+    );
+    return { token: data.token, expiresAt: data.expires_at };
   };
-  auth5.hook = async (hookRequest, route, parameters) => {
-    try {
-      const endpoint2 = hookRequest.endpoint(route, parameters);
-      const url = new URL(endpoint2.url);
-      url.searchParams.set("client_id", clientId);
-      endpoint2.url = url.toString();
-      endpoint2.headers.authorization = `Bearer ${token}`;
-      return await hookRequest(endpoint2);
-    } catch (error2) {
-      throw decodeJwtClaims(error2);
-    }
+  auth5.hook = (hookRequest, route, parameters) => {
+    const endpoint2 = hookRequest.endpoint(route, parameters);
+    const url = new URL(endpoint2.url);
+    url.searchParams.set("client_id", clientId);
+    endpoint2.url = url.toString();
+    endpoint2.headers.authorization = `Bearer ${token}`;
+    return hookRequest(endpoint2);
   };
   return auth5;
 }
@@ -24302,12 +24278,8 @@ async function run() {
   );
 }
 var main_default = run().catch((error2) => {
-  const claims = error2?.oidcJwtClaims;
-  const message = claims ? `${error2.message}
-OIDC JWT claims:
-${JSON.stringify(claims, null, 2)}` : error2.message;
   console.error(error2);
-  setFailed(message);
+  setFailed(error2.message);
 });
 /*! Bundled license information:
 
