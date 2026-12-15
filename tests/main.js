@@ -1,6 +1,6 @@
 // Base for all `main` tests.
 // @ts-check
-import { createServer } from "node:http";
+import { createServer, STATUS_CODES } from "node:http";
 
 import { createMockAgent } from "./mock-agent.js";
 
@@ -47,9 +47,60 @@ x3WQZRiXlWejSMUAHuMwXrhGlltF3lw83+xAjnqsVp75kGS6OH61
 // Authenticate with GitHub Actions OIDC instead of a private key.
 export const OIDC_ENV = {
   ...DEFAULT_ENV,
+  GITHUB_SERVER_URL: "https://github.com",
   "INPUT_PRIVATE-KEY": "",
+  INPUT_ENTERPRISE: "",
+  INPUT_OWNER: "",
+  INPUT_REPOSITORIES: "",
   ACTIONS_ID_TOKEN_REQUEST_TOKEN: "runner-token",
+  OIDC_TEST_TOKEN: "oidc-token",
 };
+
+/** @param {string} payload */
+export function mockOidcToken(payload) {
+  const encoded = Buffer.from(payload).toString("base64url");
+  return `eyJhbGciOiJSUzI1NiJ9.${encoded}.test-signature`;
+}
+
+export const OIDC_JWT_ENV = {
+  ...OIDC_ENV,
+  OIDC_TEST_TOKEN: mockOidcToken(
+    JSON.stringify({
+      sub: "repo:actions/create-github-app-token:ref:refs/heads/main",
+      aud: "https://github.com/login/oauth",
+      repository: "actions/create-github-app-token",
+    }),
+  ),
+};
+
+export const OIDC_OWNER_ENV = {
+  ...OIDC_JWT_ENV,
+  INPUT_OWNER: "smockle",
+};
+
+/**
+ * @param {401 | 403} status
+ * @returns {(mockPool: import("undici").MockPool) => void}
+ */
+export function mockOidcInstallationError(status) {
+  return (mockPool) => {
+    mockPool
+      .intercept({
+        path: `/users/${process.env.INPUT_OWNER}/installation?client_id=${process.env["INPUT_CLIENT-ID"]}`,
+        method: "GET",
+        headers: {
+          accept: "application/vnd.github.v3+json",
+          "user-agent": "actions/create-github-app-token",
+          authorization: `Bearer ${process.env.OIDC_TEST_TOKEN}`,
+        },
+      })
+      .reply(
+        status,
+        { message: STATUS_CODES[status] },
+        { headers: { "content-type": "application/json" } },
+      );
+  };
+}
 
 /**
  * Starts a local server that mimics the Actions OIDC token endpoint, because
@@ -64,7 +115,10 @@ async function startOidcServer() {
     response.writeHead(authorized ? 200 : 401, {
       "content-type": "application/json",
     });
-    response.end(JSON.stringify(authorized ? { value: "oidc-token" } : { message: "Unauthorized" }));
+    const body = authorized
+      ? { value: process.env.OIDC_TEST_TOKEN }
+      : { message: "Unauthorized" };
+    response.end(JSON.stringify(body));
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(undefined)));
   const { port } = /** @type {import("node:net").AddressInfo} */ (server.address());
@@ -102,13 +156,19 @@ export async function test(cb = (_mockPool) => {}, env = DEFAULT_ENV) {
   // Without a private key, the action authenticates with an OIDC token and passes `client_id`.
   const oidcServer = env["INPUT_PRIVATE-KEY"] ? undefined : await startOidcServer();
   const clientIdQuery = oidcServer ? `?client_id=${env["INPUT_CLIENT-ID"]}` : "";
+
+  // Undici uses the first matching interceptor, so register scenario overrides first.
+  cb(mockPool);
+
   // JWT creation is not idempotent, so the `authorization` header is only asserted for OIDC.
-  const authorization = oidcServer ? { authorization: "Bearer oidc-token" } : {};
+  const authorization = oidcServer
+    ? { authorization: `Bearer ${process.env.OIDC_TEST_TOKEN}` }
+    : {};
 
   // Mock installation ID and app slug request
   const mockInstallationId = "123456";
   const mockAppSlug = "github-actions";
-  const owner = env.INPUT_OWNER ?? env.GITHUB_REPOSITORY_OWNER;
+  const owner = env.INPUT_OWNER || env.GITHUB_REPOSITORY_OWNER;
   const currentRepoName = env.GITHUB_REPOSITORY.split("/")[1];
   const firstRepositoryInput =
     (env.INPUT_REPOSITORIES ?? currentRepoName)
@@ -155,9 +215,6 @@ export async function test(cb = (_mockPool) => {}, env = DEFAULT_ENV) {
       { token: mockInstallationAccessToken, expires_at: mockExpiresAt },
       { headers: { "content-type": "application/json" } }
     );
-
-  // Run the callback
-  cb(mockPool);
 
   // Run the main script
   const { default: promise } = await import("../main.js");
