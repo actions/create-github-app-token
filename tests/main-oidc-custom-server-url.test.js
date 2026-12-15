@@ -13,7 +13,7 @@ await test((mockPool) => {
       headers: {
         accept: "application/vnd.github.v3+json",
         "user-agent": "actions/create-github-app-token",
-        authorization: "Bearer oidc-token",
+        authorization: `Bearer ${OIDC_ENV.OIDC_TEST_TOKEN}`,
       },
     })
     .reply(
