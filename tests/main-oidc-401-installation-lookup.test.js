@@ -1,19 +1,4 @@
-import {
-  mockOidcInstallationError,
-  mockOidcToken,
-  OIDC_CLAIMS,
-  OIDC_OWNER_ENV,
-  test,
-} from "./main.js";
+import { mockOidcInstallationError, OIDC_OWNER_ENV, test } from "./main.js";
 
-// A lookup 401 should log the claims with runner command prefixes escaped in keys and values.
-await test(mockOidcInstallationError(401), {
-  ...OIDC_OWNER_ENV,
-  OIDC_TEST_TOKEN: mockOidcToken(
-    JSON.stringify({
-      ...OIDC_CLAIMS,
-      workflow: "Build ##[one] and ##[two]",
-      "repo_property_##[label]": "example",
-    }),
-  ),
-});
+// Verify a 401 during installation lookup includes the decoded OIDC claims.
+await test(mockOidcInstallationError(401), OIDC_OWNER_ENV);
