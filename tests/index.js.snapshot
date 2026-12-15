@@ -164,7 +164,14 @@ Inputs 'owner' and 'repositories' are not set. Creating token for this repositor
 No 'private-key' provided; authenticating with GitHub Actions OIDC.
 ::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
 ::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
-Failed to create token for "actions/create-github-app-token" (attempt 1): Unauthorized
+::group::OIDC token claims
+{
+  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
+  "aud": "https://github.com/login/oauth",
+  "repository": "actions/create-github-app-token"
+}
+::endgroup::
+::group::Error details
 [RequestError [HttpError]: Unauthorized] {
   status: 401,
   request: {
@@ -186,14 +193,8 @@ Failed to create token for "actions/create-github-app-token" (attempt 1): Unauth
   },
   [cause]: undefined
 }
-::group::OIDC token claims
-{
-  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
-  "aud": "https://github.com/login/oauth",
-  "repository": "actions/create-github-app-token"
-}
 ::endgroup::
-::error::Unauthorized (see "OIDC token claims" in the step log)
+::error::HTTP 401: Unauthorized%0ACheck whether the OIDC token claims in the step log match any of your GitHub App's trust policies.
 --- OIDC REQUESTS ---
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
 --- REQUESTS ---
@@ -207,7 +208,14 @@ Input 'repositories' is not set. Creating token for all repositories owned by sm
 No 'private-key' provided; authenticating with GitHub Actions OIDC.
 ::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
 ::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
-Failed to create token for "smockle" (attempt 1): Unauthorized
+::group::OIDC token claims
+{
+  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
+  "aud": "https://github.com/login/oauth",
+  "repository": "actions/create-github-app-token"
+}
+::endgroup::
+::group::Error details
 [RequestError [HttpError]: Unauthorized] {
   status: 401,
   request: {
@@ -228,14 +236,8 @@ Failed to create token for "smockle" (attempt 1): Unauthorized
   },
   [cause]: undefined
 }
-::group::OIDC token claims
-{
-  "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
-  "aud": "https://github.com/login/oauth",
-  "repository": "actions/create-github-app-token"
-}
 ::endgroup::
-::error::Unauthorized (see "OIDC token claims" in the step log)
+::error::HTTP 401: Unauthorized%0ACheck whether the OIDC token claims in the step log match any of your GitHub App's trust policies.
 --- OIDC REQUESTS ---
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
 --- REQUESTS ---

@@ -61,13 +61,17 @@ async function run() {
 export default run().catch((error) => {
   let message = error.message;
   if (error.oidcClaims) {
-    // Keep the error on stdout so the runner can't interleave it with the claims.
-    console.log(error);
-    const groupName = "OIDC token claims";
-    core.startGroup(groupName);
+    const claimsGroup = "OIDC token claims";
+    core.startGroup(claimsGroup);
     core.info(JSON.stringify(error.oidcClaims, null, 2));
     core.endGroup();
-    message += ` (see "${groupName}" in the step log)`;
+
+    // Keep both groups on stdout so the runner can't interleave their contents.
+    core.startGroup("Error details");
+    console.log(error);
+    core.endGroup();
+
+    message = `HTTP ${error.status}: ${error.message}\nCheck whether the ${claimsGroup} in the step log match any of your GitHub App's trust policies.`;
   } else {
     console.error(error);
   }

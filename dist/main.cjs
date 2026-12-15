@@ -24270,6 +24270,7 @@ function createTokenRetryOptions(core, targetDescription) {
   return {
     shouldRetry: ({ error: error2 }) => error2.status >= 500 || isNetworkError(error2),
     onFailedAttempt: (context) => {
+      if (context.error.oidcClaims) return;
       core.info(
         `Failed to create token for ${targetDescription} (attempt ${context.attemptNumber}): ${context.error.message}`
       );
@@ -24401,12 +24402,15 @@ async function run() {
 var main_default = run().catch((error2) => {
   let message = error2.message;
   if (error2.oidcClaims) {
-    console.log(error2);
-    const groupName = "OIDC token claims";
-    startGroup(groupName);
+    const claimsGroup = "OIDC token claims";
+    startGroup(claimsGroup);
     info(JSON.stringify(error2.oidcClaims, null, 2));
     endGroup();
-    message += ` (see "${groupName}" in the step log)`;
+    startGroup("Error details");
+    console.log(error2);
+    endGroup();
+    message = `HTTP ${error2.status}: ${error2.message}
+Check whether the ${claimsGroup} in the step log match any of your GitHub App's trust policies.`;
   } else {
     console.error(error2);
   }
