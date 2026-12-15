@@ -62,10 +62,10 @@ export default run().catch((error) => {
   console.error(error);
 
   let message = error.message;
-  if (error.oidcJwtClaims) {
+  if (error.oidcClaims) {
     const groupName = "OIDC token claims";
     core.startGroup(groupName);
-    core.info(JSON.stringify(error.oidcJwtClaims, null, 2));
+    core.info(JSON.stringify(error.oidcClaims, null, 2));
     core.endGroup();
     message += ` (see "${groupName}" in the step log)`;
   }
