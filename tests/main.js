@@ -62,15 +62,15 @@ export function mockOidcToken(payload) {
   return `eyJhbGciOiJSUzI1NiJ9.${encoded}.test-signature`;
 }
 
+export const OIDC_CLAIMS = {
+  sub: "repo:actions/create-github-app-token:ref:refs/heads/main",
+  aud: "https://github.com/login/oauth",
+  repository: "actions/create-github-app-token",
+};
+
 export const OIDC_JWT_ENV = {
   ...OIDC_ENV,
-  OIDC_TEST_TOKEN: mockOidcToken(
-    JSON.stringify({
-      sub: "repo:actions/create-github-app-token:ref:refs/heads/main",
-      aud: "https://github.com/login/oauth",
-      repository: "actions/create-github-app-token",
-    }),
-  ),
+  OIDC_TEST_TOKEN: mockOidcToken(JSON.stringify(OIDC_CLAIMS)),
 };
 
 export const OIDC_OWNER_ENV = {

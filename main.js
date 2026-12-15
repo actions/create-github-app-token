@@ -63,7 +63,11 @@ export default run().catch((error) => {
   if (error.oidcClaims) {
     const claimsGroup = "OIDC token claims";
     core.startGroup(claimsGroup);
-    core.info(JSON.stringify(error.oidcClaims, null, 2));
+    // The runner recognizes legacy commands anywhere in a line, even inside
+    // JSON strings. Escape the prefix without changing the parsed claims.
+    // https://github.com/actions/runner/issues/4692
+    const claims = JSON.stringify(error.oidcClaims, null, 2);
+    core.info(claims.replaceAll("##[", "##\\u005b"));
     core.endGroup();
 
     // Keep both groups on stdout so the runner can't interleave their contents.

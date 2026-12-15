@@ -207,12 +207,14 @@ exports[`main-oidc-401-installation-lookup.test.js > stdout 1`] = `
 Input 'repositories' is not set. Creating token for all repositories owned by smockle.
 No 'private-key' provided; authenticating with GitHub Actions OIDC.
 ::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
-::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
+::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIiwid29ya2Zsb3ciOiJCdWlsZCAjI1tvbmVdIGFuZCAjI1t0d29dIiwicmVwb19wcm9wZXJ0eV8jI1tsYWJlbF0iOiJleGFtcGxlIn0.test-signature
 ::group::OIDC token claims
 {
   "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
   "aud": "https://github.com/login/oauth",
-  "repository": "actions/create-github-app-token"
+  "repository": "actions/create-github-app-token",
+  "workflow": "Build ##\\u005bone] and ##\\u005btwo]",
+  "repo_property_##\\u005blabel]": "example"
 }
 ::endgroup::
 ::group::Error details

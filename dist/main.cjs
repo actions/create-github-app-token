@@ -24404,7 +24404,8 @@ var main_default = run().catch((error2) => {
   if (error2.oidcClaims) {
     const claimsGroup = "OIDC token claims";
     startGroup(claimsGroup);
-    info(JSON.stringify(error2.oidcClaims, null, 2));
+    const claims = JSON.stringify(error2.oidcClaims, null, 2);
+    info(claims.replaceAll("##[", "##\\u005b"));
     endGroup();
     startGroup("Error details");
     console.log(error2);
