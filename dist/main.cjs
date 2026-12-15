@@ -24399,14 +24399,16 @@ async function run() {
   );
 }
 var main_default = run().catch((error2) => {
-  console.error(error2);
   let message = error2.message;
   if (error2.oidcClaims) {
+    console.log(error2);
     const groupName = "OIDC token claims";
     startGroup(groupName);
     info(JSON.stringify(error2.oidcClaims, null, 2));
     endGroup();
     message += ` (see "${groupName}" in the step log)`;
+  } else {
+    console.error(error2);
   }
   setFailed(message);
 });

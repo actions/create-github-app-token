@@ -159,7 +159,12 @@ exports[`main-missing-repository.test.js > stderr 1`] = `
 GITHUB_REPOSITORY missing, must be set to '<owner>/<repo>'
 `;
 
-exports[`main-oidc-401-access-token.test.js > stderr 1`] = `
+exports[`main-oidc-401-access-token.test.js > stdout 1`] = `
+Inputs 'owner' and 'repositories' are not set. Creating token for this repository (actions/create-github-app-token).
+No 'private-key' provided; authenticating with GitHub Actions OIDC.
+::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
+::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
+Failed to create token for "actions/create-github-app-token" (attempt 1): Unauthorized
 [RequestError [HttpError]: Unauthorized] {
   status: 401,
   request: {
@@ -181,14 +186,6 @@ exports[`main-oidc-401-access-token.test.js > stderr 1`] = `
   },
   [cause]: undefined
 }
-`;
-
-exports[`main-oidc-401-access-token.test.js > stdout 1`] = `
-Inputs 'owner' and 'repositories' are not set. Creating token for this repository (actions/create-github-app-token).
-No 'private-key' provided; authenticating with GitHub Actions OIDC.
-::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
-::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
-Failed to create token for "actions/create-github-app-token" (attempt 1): Unauthorized
 ::group::OIDC token claims
 {
   "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",
@@ -205,7 +202,12 @@ POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
 {"repositories":["create-github-app-token"]}
 `;
 
-exports[`main-oidc-401-installation-lookup.test.js > stderr 1`] = `
+exports[`main-oidc-401-installation-lookup.test.js > stdout 1`] = `
+Input 'repositories' is not set. Creating token for all repositories owned by smockle.
+No 'private-key' provided; authenticating with GitHub Actions OIDC.
+::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
+::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
+Failed to create token for "smockle" (attempt 1): Unauthorized
 [RequestError [HttpError]: Unauthorized] {
   status: 401,
   request: {
@@ -226,14 +228,6 @@ exports[`main-oidc-401-installation-lookup.test.js > stderr 1`] = `
   },
   [cause]: undefined
 }
-`;
-
-exports[`main-oidc-401-installation-lookup.test.js > stdout 1`] = `
-Input 'repositories' is not set. Creating token for all repositories owned by smockle.
-No 'private-key' provided; authenticating with GitHub Actions OIDC.
-::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
-::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
-Failed to create token for "smockle" (attempt 1): Unauthorized
 ::group::OIDC token claims
 {
   "sub": "repo:actions/create-github-app-token:ref:refs/heads/main",

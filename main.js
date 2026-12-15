@@ -59,15 +59,17 @@ async function run() {
 
 // Export promise for testing
 export default run().catch((error) => {
-  console.error(error);
-
   let message = error.message;
   if (error.oidcClaims) {
+    // Keep the error on stdout so the runner can't interleave it with the claims.
+    console.log(error);
     const groupName = "OIDC token claims";
     core.startGroup(groupName);
     core.info(JSON.stringify(error.oidcClaims, null, 2));
     core.endGroup();
     message += ` (see "${groupName}" in the step log)`;
+  } else {
+    console.error(error);
   }
 
   core.setFailed(message);
