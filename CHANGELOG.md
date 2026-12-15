@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.5.0-beta](https://github.com/actions/create-github-app-token/compare/v3.4.0-beta...v3.5.0-beta) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** bump p-retry from 8.0.1 to 9.0.0 ([#418](https://github.com/actions/create-github-app-token/issues/418)) ([b57684a](https://github.com/actions/create-github-app-token/commit/b57684ac69cb6255df3cf2841189241f32fde3f0))
+* **deps:** bump undici ([#406](https://github.com/actions/create-github-app-token/issues/406)) ([b57684a](https://github.com/actions/create-github-app-token/commit/b57684ac69cb6255df3cf2841189241f32fde3f0))
+* show OIDC token claims on authentication failure ([#426](https://github.com/actions/create-github-app-token/issues/426)) ([d4b2190](https://github.com/actions/create-github-app-token/commit/d4b2190a2b4a62283f6a8d30eeff9b5481d66d13))
+
 ## [3.4.0-beta](https://github.com/actions/create-github-app-token/compare/v3.3.0...v3.4.0-beta) (2026-11-17)
 
 
