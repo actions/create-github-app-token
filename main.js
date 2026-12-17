@@ -24,7 +24,12 @@ async function run() {
   }
   const privateKey = core.getInput("private-key");
   if (!privateKey) {
-    throw new Error("The 'private-key' input must be set to a non-empty string. If using a secret or variable, ensure it is available in this workflow context.");
+    if (!process.env.ACTIONS_ID_TOKEN_REQUEST_URL || !process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN) {
+      throw new Error("The 'private-key' input must be set to a non-empty string, or the workflow must have 'id-token: write' permissions to authenticate with OIDC. If using a secret or variable, ensure it is available in this workflow context.");
+    }
+    if (!core.getInput("client-id")) {
+      throw new Error("The 'client-id' input is required for OIDC authentication. The deprecated 'app-id' input is only supported with 'private-key'.");
+    }
   }
   const enterprise = core.getInput("enterprise");
   const owner = core.getInput("owner");
@@ -54,7 +59,22 @@ async function run() {
 
 // Export promise for testing
 export default run().catch((error) => {
-  /* c8 ignore next 3 */
-  console.error(error);
-  core.setFailed(error.message);
+  let message = error.message;
+  if (error.oidcClaims) {
+    const claimsGroup = "OIDC token claims";
+    core.startGroup(claimsGroup);
+    core.info(JSON.stringify(error.oidcClaims, null, 2));
+    core.endGroup();
+
+    // Keep both groups on stdout so the runner can't interleave their contents.
+    core.startGroup("Error details");
+    console.log(error);
+    core.endGroup();
+
+    message = `HTTP ${error.status}: ${error.message}\nCheck whether the ${claimsGroup} in the step log match any of your GitHub App's trust policies.`;
+  } else {
+    console.error(error);
+  }
+
+  core.setFailed(message);
 });
