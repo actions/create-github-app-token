@@ -19,17 +19,13 @@ In order to use this action, you need to:
 
 ### Create a token for the current repository
 
-The GitHub App needs at least `Contents: read` permission on the repository for checkout.
+Install the GitHub App on the current repository. This example uses GitHub CLI to list the repositories the token can access.
 
 ```yaml
-name: Run tests on staging
-on:
-  push:
-    branches:
-      - main
+on: [workflow_dispatch]
 
 jobs:
-  hello-world:
+  list-repositories:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/create-github-app-token@v3
@@ -37,26 +33,23 @@ jobs:
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
-      - uses: actions/checkout@v6
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          persist-credentials: false
-      - uses: ./actions/staging-tests
-        with:
-          token: ${{ steps.app-token.outputs.token }}
+      - name: List repositories accessible to the token
+        run: gh api /installation/repositories --jq '.repositories[].full_name'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
 ```
 
 ### Create a token using GitHub Actions OIDC
 
 Configure a trust policy in your GitHub App that matches your workflow. The app must be private and owned by the organization that owns the workflow repository.
 
-Omit `private-key`, provide `client-id`, and grant `id-token: write` so the action can request an OIDC token and use it to create an installation access token. For this example, the app must be installed on the target repository with at least `Contents: read` permission for checkout.
+Omit `private-key`, provide `client-id`, and grant `id-token: write` so the action can request an OIDC token and use it to create an installation access token. For this example, the app must be installed on the current repository.
 
 ```yaml
 on: [workflow_dispatch]
 
 jobs:
-  hello-world:
+  list-repositories:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -65,13 +58,10 @@ jobs:
         id: app-token
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
-      - uses: actions/checkout@v6
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          persist-credentials: false
-      - uses: ./actions/staging-tests
-        with:
-          token: ${{ steps.app-token.outputs.token }}
+      - name: List repositories accessible to the token
+        run: gh api /installation/repositories --jq '.repositories[].full_name'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
 ```
 
 ### Use app token with `actions/checkout`
