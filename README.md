@@ -10,22 +10,22 @@ In order to use this action, you need to:
 
 1. [Register new GitHub App](https://docs.github.com/apps/creating-github-apps/setting-up-a-github-app/creating-a-github-app).
 2. [Store the App's Client ID in your repository variables](https://docs.github.com/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#defining-configuration-variables-for-multiple-workflows) (example: `APP_CLIENT_ID`).
-3. [Store the App's private key in your repository secrets](https://docs.github.com/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets?tool=webui#creating-secrets-for-a-repository) (example: `APP_PRIVATE_KEY`).
+3. Choose an authentication method:
+   - **Private key:** [Store the App's private key in your repository secrets](https://docs.github.com/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets?tool=webui#creating-secrets-for-a-repository) (example: `APP_PRIVATE_KEY`).
+   - **GitHub Actions OIDC:** [Configure workload federation](#create-a-token-using-github-actions-oidc) and grant `id-token: write` to the job. No private key is required.
 
 > [!IMPORTANT]
 > An installation access token expires after 1 hour. Please [see this comment](https://github.com/actions/create-github-app-token/issues/121#issuecomment-2043214796) for alternative approaches if you have long-running processes.
 
 ### Create a token for the current repository
 
+Install the GitHub App on the current repository. This example uses GitHub CLI to list the repositories the token can access.
+
 ```yaml
-name: Run tests on staging
-on:
-  push:
-    branches:
-      - main
+on: [workflow_dispatch]
 
 jobs:
-  hello-world:
+  list-repositories:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/create-github-app-token@v3
@@ -33,9 +33,35 @@ jobs:
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
-      - uses: ./actions/staging-tests
+      - name: List repositories accessible to the token
+        run: gh api /installation/repositories --jq '.repositories[].full_name'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+```
+
+### Create a token using GitHub Actions OIDC
+
+Configure a trust policy in your GitHub App that matches your workflow. The app must be private and owned by the organization that owns the workflow repository.
+
+Omit `private-key`, provide `client-id`, and grant `id-token: write` so the action can request an OIDC token and use it to create an installation access token. For this example, the app must be installed on the current repository.
+
+```yaml
+on: [workflow_dispatch]
+
+jobs:
+  list-repositories:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/create-github-app-token@v3
+        id: app-token
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
+      - name: List repositories accessible to the token
+        run: gh api /installation/repositories --jq '.repositories[].full_name'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
 ```
 
 ### Use app token with `actions/checkout`
@@ -353,11 +379,11 @@ If you set `HTTP_PROXY` or `HTTPS_PROXY`, also set `NODE_USE_ENV_PROXY: "1"` on 
 **Required:** GitHub App Client ID.
 
 > [!NOTE]
-> The legacy `app-id` input is also accepted, but `client-id` is recommended.
+> The legacy `app-id` input is accepted only with private-key authentication. GitHub Actions OIDC requires `client-id`.
 
 ### `private-key`
 
-**Required:** GitHub App private key. Escaped newlines (`\\n`) will be automatically replaced with actual newlines.
+**Required unless using [GitHub Actions OIDC](#create-a-token-using-github-actions-oidc):** GitHub App private key. If provided, the action uses private-key authentication. Escaped newlines (`\\n`) will be automatically replaced with actual newlines.
 
 Some other actions may require the private key to be Base64 encoded. To avoid recreating a new secret, it can be decoded on the fly, but it needs to be managed securely. Here is an example of how this can be achieved:
 
@@ -396,6 +422,7 @@ steps:
 
 > [!NOTE]
 > The `enterprise` input is mutually exclusive with `owner` and `repositories`. Use it when the GitHub App is installed on an enterprise account. Enterprise installation tokens can call enterprise APIs, but do not grant organization or repository access.
+> The `enterprise` input requires `private-key`; OIDC is not supported for enterprise installations.
 
 ### `permission-<permission name>`
 
