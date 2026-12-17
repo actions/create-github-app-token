@@ -19,6 +19,8 @@ In order to use this action, you need to:
 
 ### Create a token for the current repository
 
+The GitHub App needs at least `Contents: read` permission on the repository for checkout.
+
 ```yaml
 name: Run tests on staging
 on:
@@ -35,6 +37,10 @@ jobs:
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v6
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
       - uses: ./actions/staging-tests
         with:
           token: ${{ steps.app-token.outputs.token }}
@@ -42,9 +48,9 @@ jobs:
 
 ### Create a token using GitHub Actions OIDC
 
-Follow [Workload federation in GitHub Apps](https://docs.github.com/en/enterprise-cloud@latest/actions/how-tos/secure-your-work/security-harden-deployments/workload-federation-in-github-apps) to configure a trust policy that matches your workflow. The app must be private and owned by the organization that owns the workflow repository.
+Configure a trust policy in your GitHub App that matches your workflow. The app must be private and owned by the organization that owns the workflow repository.
 
-Omit `private-key`, provide `client-id`, and grant `id-token: write` so the action can request an OIDC token and use it to create an installation access token. The app must be installed on the target repository for this example.
+Omit `private-key`, provide `client-id`, and grant `id-token: write` so the action can request an OIDC token and use it to create an installation access token. For this example, the app must be installed on the target repository with at least `Contents: read` permission for checkout.
 
 ```yaml
 on: [workflow_dispatch]
@@ -59,6 +65,10 @@ jobs:
         id: app-token
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
+      - uses: actions/checkout@v6
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
       - uses: ./actions/staging-tests
         with:
           token: ${{ steps.app-token.outputs.token }}
