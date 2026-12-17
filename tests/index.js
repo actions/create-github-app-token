@@ -62,6 +62,15 @@ for (const file of testFiles) {
     }
     const trimmedStderr = stripVTControlCharacters(stderr).replace(/\r?\n$/, "");
     const trimmedStdout = stripVTControlCharacters(stdout).replace(/\r?\n$/, "");
+
+    if (/^::group::/m.test(trimmedStdout)) {
+      t.assert.strictEqual(
+        trimmedStderr,
+        "",
+        "Use stdout for all output in this scenario so the runner can't interleave stderr with log groups.",
+      );
+    }
+
     await t.test("stderr", (t) => {
       if (trimmedStderr) t.assert.snapshot(trimmedStderr);
       else t.assert.strictEqual(trimmedStderr, "");

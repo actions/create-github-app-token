@@ -1,5 +1,7 @@
 // Base for all `main` tests.
 // @ts-check
+import { createServer, STATUS_CODES } from "node:http";
+
 import { createMockAgent } from "./mock-agent.js";
 
 export const DEFAULT_ENV = {
@@ -42,6 +44,102 @@ x3WQZRiXlWejSMUAHuMwXrhGlltF3lw83+xAjnqsVp75kGS6OH61
   "INPUT_PERMISSION-ADMINISTRATION": "",
 };
 
+// Authenticate with GitHub Actions OIDC instead of a private key.
+export const OIDC_ENV = {
+  ...DEFAULT_ENV,
+  GITHUB_SERVER_URL: "https://github.com",
+  "INPUT_PRIVATE-KEY": "",
+  INPUT_ENTERPRISE: "",
+  INPUT_OWNER: "",
+  INPUT_REPOSITORIES: "",
+  ACTIONS_ID_TOKEN_REQUEST_TOKEN: "runner-token",
+  OIDC_TEST_TOKEN: "oidc-token",
+};
+
+/** @param {string} payload */
+export function mockOidcToken(payload) {
+  const encoded = Buffer.from(payload).toString("base64url");
+  return `eyJhbGciOiJSUzI1NiJ9.${encoded}.test-signature`;
+}
+
+export const OIDC_JWT_ENV = {
+  ...OIDC_ENV,
+  OIDC_TEST_TOKEN: mockOidcToken(
+    JSON.stringify({
+      sub: "repo:actions/create-github-app-token:ref:refs/heads/main",
+      aud: "https://github.com/login/oauth",
+      repository: "actions/create-github-app-token",
+    }),
+  ),
+};
+
+export const OIDC_OWNER_ENV = {
+  ...OIDC_JWT_ENV,
+  INPUT_OWNER: "smockle",
+};
+
+/**
+ * @param {401 | 403} status
+ * @returns {(mockPool: import("undici").MockPool) => void}
+ */
+export function mockOidcInstallationError(status) {
+  return (mockPool) => {
+    mockPool
+      .intercept({
+        path: `/users/${process.env.INPUT_OWNER}/installation?client_id=${process.env["INPUT_CLIENT-ID"]}`,
+        method: "GET",
+        headers: {
+          accept: "application/vnd.github.v3+json",
+          "user-agent": "actions/create-github-app-token",
+          authorization: `Bearer ${process.env.OIDC_TEST_TOKEN}`,
+        },
+      })
+      .reply(
+        status,
+        { message: STATUS_CODES[status] },
+        { headers: { "content-type": "application/json" } },
+      );
+  };
+}
+
+/**
+ * Starts a local server that mimics the Actions OIDC token endpoint, because
+ * `core.getIDToken()` uses `@actions/http-client`, which `MockAgent` can't intercept.
+ */
+async function startOidcServer() {
+  /** @type {string[]} */
+  const requests = [];
+  const server = createServer((request, response) => {
+    requests.push(`${request.method} ${request.url}`);
+    const authorized = request.headers.authorization === "Bearer runner-token";
+    response.writeHead(authorized ? 200 : 401, {
+      "content-type": "application/json",
+    });
+    const body = authorized
+      ? { value: process.env.OIDC_TEST_TOKEN }
+      : { message: "Unauthorized" };
+    response.end(JSON.stringify(body));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(undefined)));
+  const { port } = /** @type {import("node:net").AddressInfo} */ (server.address());
+  process.env.ACTIONS_ID_TOKEN_REQUEST_URL = `http://127.0.0.1:${port}/token?api-version=2.0`;
+
+  // `core.getIDToken()` logs the token URL, so replace the random port to keep snapshots stable.
+  const write = process.stdout.write.bind(process.stdout);
+  process.stdout.write = /** @type {any} */ (
+    (/** @type {unknown} */ chunk, /** @type {any[]} */ ...args) =>
+      write(
+        typeof chunk === "string" ? chunk.replaceAll(`127.0.0.1:${port}`, "127.0.0.1:<port>") : chunk,
+        ...args
+      )
+  );
+
+  return {
+    requests,
+    close: () => new Promise((resolve) => server.close(() => resolve(undefined))),
+  };
+}
+
 export async function test(cb = (_mockPool) => {}, env = DEFAULT_ENV) {
   for (const [key, value] of Object.entries(env)) {
     process.env[key] = value;
@@ -55,10 +153,22 @@ export async function test(cb = (_mockPool) => {}, env = DEFAULT_ENV) {
 
   // Calling `auth({ type: "app" })` to obtain a JWT doesn’t make network requests, so no need to intercept.
 
+  // Without a private key, the action authenticates with an OIDC token and passes `client_id`.
+  const oidcServer = env["INPUT_PRIVATE-KEY"] ? undefined : await startOidcServer();
+  const clientIdQuery = oidcServer ? `?client_id=${env["INPUT_CLIENT-ID"]}` : "";
+
+  // Undici uses the first matching interceptor, so register scenario overrides first.
+  cb(mockPool);
+
+  // JWT creation is not idempotent, so the `authorization` header is only asserted for OIDC.
+  const authorization = oidcServer
+    ? { authorization: `Bearer ${process.env.OIDC_TEST_TOKEN}` }
+    : {};
+
   // Mock installation ID and app slug request
   const mockInstallationId = "123456";
   const mockAppSlug = "github-actions";
-  const owner = env.INPUT_OWNER ?? env.GITHUB_REPOSITORY_OWNER;
+  const owner = env.INPUT_OWNER || env.GITHUB_REPOSITORY_OWNER;
   const currentRepoName = env.GITHUB_REPOSITORY.split("/")[1];
   const firstRepositoryInput =
     (env.INPUT_REPOSITORIES ?? currentRepoName)
@@ -71,12 +181,12 @@ export async function test(cb = (_mockPool) => {}, env = DEFAULT_ENV) {
 
   mockPool
     .intercept({
-      path: `${basePath}/repos/${owner}/${repo}/installation`,
+      path: `${basePath}/repos/${owner}/${repo}/installation${clientIdQuery}`,
       method: "GET",
       headers: {
         accept: "application/vnd.github.v3+json",
         "user-agent": "actions/create-github-app-token",
-        // Intentionally omitting the `authorization` header, since JWT creation is not idempotent.
+        ...authorization,
       },
     })
     .reply(
@@ -92,12 +202,12 @@ export async function test(cb = (_mockPool) => {}, env = DEFAULT_ENV) {
 
   mockPool
     .intercept({
-      path: `${basePath}/app/installations/${mockInstallationId}/access_tokens`,
+      path: `${basePath}/app/installations/${mockInstallationId}/access_tokens${clientIdQuery}`,
       method: "POST",
       headers: {
         accept: "application/vnd.github.v3+json",
         "user-agent": "actions/create-github-app-token",
-        // Note: Intentionally omitting the `authorization` header, since JWT creation is not idempotent.
+        ...authorization,
       },
     })
     .reply(
@@ -106,19 +216,22 @@ export async function test(cb = (_mockPool) => {}, env = DEFAULT_ENV) {
       { headers: { "content-type": "application/json" } }
     );
 
-  // Run the callback
-  cb(mockPool);
-
   // Run the main script
   const { default: promise } = await import("../main.js");
   await promise;
+
+  if (oidcServer) {
+    await oidcServer.close();
+    console.log("--- OIDC REQUESTS ---");
+    console.log(oidcServer.requests.join("\n"));
+  }
 
   console.log("--- REQUESTS ---");
   const calls = mockAgent
     .getCallHistory()
     .calls()
     .map((call) => {
-      const route = `${call.method} ${call.path}`;
+      const route = `${call.method} ${call.path}${new URL(call.fullUrl).search}`;
       if (call.method === "GET") return route;
 
       return `${route}\n${call.body}`;
