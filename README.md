@@ -41,9 +41,11 @@ jobs:
 
 ### Create a token using GitHub Actions OIDC
 
-Configure a trust policy in your GitHub App that matches your workflow. The app must be private and owned by the organization that owns the workflow repository.
+Follow [Workload federation in GitHub Apps](https://docs.github.com/en/enterprise-cloud@latest/actions/how-tos/secure-your-work/security-harden-deployments/workload-federation-in-github-apps) to configure a trust policy that matches your workflow. The app must be private and owned by the organization that owns the workflow repository.
 
 Omit `private-key`, provide `client-id`, and grant `id-token: write` so the action can request an OIDC token and use it to create an installation access token. For this example, the app must be installed on the current repository.
+
+You can share feedback on GitHub Actions OIDC authentication in the [GitHub Community discussion](https://github.com/orgs/community/discussions/215931).
 
 ```yaml
 on: [workflow_dispatch]
