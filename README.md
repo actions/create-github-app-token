@@ -45,6 +45,8 @@ Follow [Workload federation in GitHub Apps](https://docs.github.com/en/enterpris
 
 Omit `private-key`, provide `client-id`, and grant `id-token: write` so the action can request an OIDC token and use it to create an installation access token. For this example, the app must be installed on the current repository.
 
+You can share additional feedback on GitHub Actions OIDC authentication in the [GitHub Community discussion](https://github.com/orgs/community/discussions/215931).
+
 ```yaml
 on: [workflow_dispatch]
 
