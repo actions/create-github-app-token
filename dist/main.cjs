@@ -22311,7 +22311,7 @@ var RequestError = class extends Error {
 };
 
 // node_modules/@octokit/request/dist-bundle/index.js
-var VERSION2 = "10.0.16";
+var VERSION2 = "10.0.19";
 var defaults_default = {
   headers: {
     "user-agent": `octokit-request.js/${VERSION2} ${getUserAgent()}`
@@ -22378,10 +22378,7 @@ async function fetchWrapper(requestOptions) {
   }
   const status = fetchResponse.status;
   const url = fetchResponse.url;
-  const responseHeaders = {};
-  for (const [key, value] of fetchResponse.headers) {
-    responseHeaders[key] = value;
-  }
+  const responseHeaders = Object.fromEntries(fetchResponse.headers);
   const octokitResponse = {
     url,
     status,
@@ -22451,7 +22448,7 @@ async function getResponseData(response) {
   }
 }
 function isJSONResponse(mimetype) {
-  return mimetype.type === "application/json" || mimetype.type === "application/scim+json";
+  return mimetype.type === "application/json" || mimetype.type === "application/graphql-response+json" || mimetype.type === "application/scim+json";
 }
 function toErrorMessage(data) {
   if (typeof data === "string") {
@@ -22463,9 +22460,9 @@ function toErrorMessage(data) {
   if (typeof data === "object" && data !== null && "message" in data) {
     const objectData = data;
     const suffix = "documentation_url" in objectData ? ` - ${objectData.documentation_url}` : "";
-    return Array.isArray(objectData.errors) ? `${objectData.message}: ${objectData.errors.map((v) => JSON.stringify(v)).join(", ")}${suffix}` : `${objectData.message}${suffix}`;
+    return Array.isArray(objectData.errors) ? `${objectData.message}: ${objectData.errors.map((v) => JSONStringify(v)).join(", ")}${suffix}` : `${objectData.message}${suffix}`;
   }
-  return `Unknown error: ${JSON.stringify(data)}`;
+  return `Unknown error: ${JSONStringify(data)}`;
 }
 function withDefaults2(oldEndpoint, newDefaults) {
   const endpoint2 = oldEndpoint.defaults(newDefaults);
@@ -23891,54 +23888,60 @@ function validateRetries(retries) {
     throw new TypeError("Expected `retries` to be a number or Infinity.");
   }
 }
-function validateNumberOption(name, value, { min = 0, allowInfinity = false } = {}) {
-  if (value === void 0) {
-    return;
-  }
+function validateNumberOption(name, value, { allowInfinity = false } = {}) {
   if (typeof value !== "number" || Number.isNaN(value)) {
     throw new TypeError(`Expected \`${name}\` to be a number${allowInfinity ? " or Infinity" : ""}.`);
   }
   if (!allowInfinity && !Number.isFinite(value)) {
     throw new TypeError(`Expected \`${name}\` to be a finite number.`);
   }
-  if (value < min) {
-    throw new TypeError(`Expected \`${name}\` to be \u2265 ${min}.`);
+  if (value < 0) {
+    throw new TypeError(`Expected \`${name}\` to be \u2265 0.`);
   }
 }
-function validateFunctionOption(name, value) {
-  if (value === void 0) {
+function validateOption(name, value, type) {
+  if (value === void 0 || value === null) {
     return;
   }
-  if (typeof value !== "function") {
-    throw new TypeError(`Expected \`${name}\` to be a function.`);
+  if (typeof value !== type) {
+    throw new TypeError(`Expected \`${name}\` to be a ${type}.`);
   }
 }
-var AbortError = class extends Error {
+function validateSignal(value) {
+  if (value === void 0 || value === null) {
+    return;
+  }
+  if (typeof value.throwIfAborted !== "function" || typeof value.addEventListener !== "function" || typeof value.removeEventListener !== "function") {
+    throw new TypeError("Expected `signal` to be an AbortSignal.");
+  }
+}
+var AbortError = class _AbortError extends Error {
   constructor(message) {
-    super();
+    super(typeof message === "string" ? message : void 0);
+    this.name = "AbortError";
     if (message instanceof Error) {
       this.originalError = message;
       ({ message } = message);
     } else {
       this.originalError = new Error(message);
-      this.originalError.stack = this.stack;
+      ({ message } = this.originalError);
+      Error.captureStackTrace?.(this.originalError, _AbortError);
     }
-    this.name = "AbortError";
     this.message = message;
   }
 };
+var maximumDelay = 2 ** 31 - 1;
 function calculateDelay(retriesConsumed, options) {
-  const attempt = Math.max(1, retriesConsumed + 1);
+  if (options.minTimeout === 0) {
+    return 0;
+  }
+  const attempt = retriesConsumed + 1;
   const random = options.randomize ? Math.random() + 1 : 1;
-  let timeout = Math.round(random * options.minTimeout * options.factor ** (attempt - 1));
-  timeout = Math.min(timeout, options.maxTimeout);
-  return timeout;
+  const timeout = Math.round(random * options.minTimeout * options.factor ** (attempt - 1));
+  return Math.min(timeout, Math.ceil(options.maxTimeout), maximumDelay);
 }
 function calculateRemainingTime(start, max) {
-  if (!Number.isFinite(max)) {
-    return max;
-  }
-  return max - (performance.now() - start);
+  return Number.isFinite(max) ? max - (performance.now() - start) : max;
 }
 async function delayForRetry(delay, options) {
   if (delay <= 0) {
@@ -23947,7 +23950,6 @@ async function delayForRetry(delay, options) {
   await new Promise((resolve2, reject) => {
     const onAbort = () => {
       clearTimeout(timeoutToken);
-      options.signal?.removeEventListener("abort", onAbort);
       reject(options.signal.reason);
     };
     const timeoutToken = setTimeout(() => {
@@ -23960,35 +23962,43 @@ async function delayForRetry(delay, options) {
     options.signal?.addEventListener("abort", onAbort, { once: true });
   });
 }
+function stringifyThrownValue(value) {
+  try {
+    return String(value);
+  } catch {
+    return Object.prototype.toString.call(value);
+  }
+}
+function unwrapAbortError(error2) {
+  let cause = error2;
+  while (cause instanceof AbortError && cause.originalError instanceof Error) {
+    cause = cause.originalError;
+  }
+  return cause;
+}
 async function onAttemptFailure({ error: error2, attemptNumber, retriesConsumed, startTime, options }) {
-  const normalizedError = error2 instanceof Error ? error2 : new TypeError(`Non-error was thrown: "${error2}". You should only throw errors.`);
+  const abortIfNeeded = () => {
+    options.signal?.throwIfAborted();
+  };
+  const normalizedError = error2 instanceof Error ? error2 : new TypeError(`Non-error was thrown: "${stringifyThrownValue(error2)}". You should only throw errors.`);
+  abortIfNeeded();
   if (normalizedError instanceof AbortError) {
-    throw normalizedError.originalError;
+    throw unwrapAbortError(normalizedError);
   }
-  const retriesLeft = Number.isFinite(options.retries) ? Math.max(0, options.retries - retriesConsumed) : options.retries;
-  const maxRetryTime = options.maxRetryTime ?? Number.POSITIVE_INFINITY;
-  const delayTime = calculateDelay(retriesConsumed, options);
-  const remainingTimeBeforeCallbacks = calculateRemainingTime(startTime, maxRetryTime);
-  if (remainingTimeBeforeCallbacks <= 0) {
-    const context2 = Object.freeze({
-      error: normalizedError,
-      attemptNumber,
-      retriesLeft,
-      retriesConsumed,
-      retryDelay: 0
-    });
-    await options.onFailedAttempt(context2);
-    throw normalizedError;
-  }
+  const retriesLeft = options.retries - retriesConsumed;
+  const isRetriableError = !(normalizedError instanceof TypeError) || isNetworkError(normalizedError);
+  const timeLeft = calculateRemainingTime(startTime, options.maxRetryTime);
+  const delayTime = isRetriableError && timeLeft > 0 && retriesLeft > 0 ? calculateDelay(retriesConsumed, options) : 0;
   const consumeRetryContext = Object.freeze({
     error: normalizedError,
     attemptNumber,
     retriesLeft,
     retriesConsumed,
-    retryDelay: retriesLeft > 0 ? delayTime : 0
+    retryDelay: delayTime
   });
-  const consumeRetry = await options.shouldConsumeRetry(consumeRetryContext);
-  const effectiveDelay = consumeRetry && retriesLeft > 0 ? delayTime : 0;
+  const consumeRetry = await options.shouldConsumeRetry(consumeRetryContext) ?? true;
+  abortIfNeeded();
+  const effectiveDelay = consumeRetry ? delayTime : 0;
   const context = Object.freeze({
     error: normalizedError,
     attemptNumber,
@@ -23997,64 +24007,60 @@ async function onAttemptFailure({ error: error2, attemptNumber, retriesConsumed,
     retryDelay: effectiveDelay
   });
   await options.onFailedAttempt(context);
-  if (calculateRemainingTime(startTime, maxRetryTime) <= 0) {
+  abortIfNeeded();
+  const remainingTime = calculateRemainingTime(startTime, options.maxRetryTime);
+  if (!isRetriableError || remainingTime <= 0 || retriesLeft <= 0) {
     throw normalizedError;
   }
-  const remainingTime = calculateRemainingTime(startTime, maxRetryTime);
-  if (remainingTime <= 0 || retriesLeft <= 0) {
+  const shouldRetry = await options.shouldRetry(context);
+  abortIfNeeded();
+  if (!shouldRetry) {
     throw normalizedError;
   }
-  if (normalizedError instanceof TypeError && !isNetworkError(normalizedError)) {
-    throw normalizedError;
-  }
-  if (!await options.shouldRetry(context)) {
-    throw normalizedError;
-  }
-  const remainingTimeAfterShouldRetry = calculateRemainingTime(startTime, maxRetryTime);
+  const remainingTimeAfterShouldRetry = calculateRemainingTime(startTime, options.maxRetryTime);
   if (remainingTimeAfterShouldRetry <= 0) {
     throw normalizedError;
   }
   if (!consumeRetry) {
-    options.signal?.throwIfAborted();
     return false;
   }
-  const finalDelay = Math.min(effectiveDelay, remainingTimeAfterShouldRetry);
-  options.signal?.throwIfAborted();
-  await delayForRetry(finalDelay, options);
-  options.signal?.throwIfAborted();
+  await delayForRetry(Math.min(effectiveDelay, remainingTimeAfterShouldRetry), options);
   return true;
 }
 async function pRetry(input, options = {}) {
   options = { ...options };
+  options.retries ??= 10;
   validateRetries(options.retries);
   if (Object.hasOwn(options, "forever")) {
     throw new Error("The `forever` option is no longer supported. For many use-cases, you can set `retries: Infinity` instead.");
   }
-  options.retries ??= 10;
   options.factor ??= 2;
   options.minTimeout ??= 1e3;
-  options.maxTimeout ??= Number.POSITIVE_INFINITY;
-  options.maxRetryTime ??= Number.POSITIVE_INFINITY;
+  options.maxTimeout ??= Infinity;
+  options.maxRetryTime ??= Infinity;
   options.randomize ??= false;
   options.onFailedAttempt ??= () => {
   };
   options.shouldRetry ??= () => true;
   options.shouldConsumeRetry ??= () => true;
-  validateFunctionOption("onFailedAttempt", options.onFailedAttempt);
-  validateFunctionOption("shouldRetry", options.shouldRetry);
-  validateFunctionOption("shouldConsumeRetry", options.shouldConsumeRetry);
-  validateNumberOption("factor", options.factor, { min: 0, allowInfinity: false });
-  validateNumberOption("minTimeout", options.minTimeout, { min: 0, allowInfinity: false });
-  validateNumberOption("maxTimeout", options.maxTimeout, { min: 0, allowInfinity: true });
-  validateNumberOption("maxRetryTime", options.maxRetryTime, { min: 0, allowInfinity: true });
-  if (!(options.factor > 0)) {
+  validateOption("onFailedAttempt", options.onFailedAttempt, "function");
+  validateOption("shouldRetry", options.shouldRetry, "function");
+  validateOption("shouldConsumeRetry", options.shouldConsumeRetry, "function");
+  validateOption("randomize", options.randomize, "boolean");
+  validateOption("unref", options.unref, "boolean");
+  validateSignal(options.signal);
+  validateNumberOption("factor", options.factor);
+  validateNumberOption("minTimeout", options.minTimeout);
+  validateNumberOption("maxTimeout", options.maxTimeout, { allowInfinity: true });
+  validateNumberOption("maxRetryTime", options.maxRetryTime, { allowInfinity: true });
+  if (options.factor === 0) {
     options.factor = 1;
   }
   options.signal?.throwIfAborted();
   let attemptNumber = 0;
   let retriesConsumed = 0;
   const startTime = performance.now();
-  while (Number.isFinite(options.retries) ? retriesConsumed <= options.retries : true) {
+  while (retriesConsumed <= options.retries) {
     attemptNumber++;
     try {
       options.signal?.throwIfAborted();
@@ -24076,17 +24082,74 @@ async function pRetry(input, options = {}) {
   throw new Error("Retry attempts exhausted without throwing an error.");
 }
 
+// lib/create-oidc-auth.js
+async function createOidcAuth(clientId, core, request2) {
+  const audience = `${process.env.GITHUB_SERVER_URL || "https://github.com"}/login/oauth`;
+  const token = await core.getIDToken(audience);
+  const attachOidcClaims = (error2) => {
+    if (error2?.status !== 401) {
+      return error2;
+    }
+    const segments = token.split(".");
+    if (segments.length !== 3 || !segments[1]) {
+      return error2;
+    }
+    try {
+      const payload = segments[1];
+      const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+      if (claims === null || typeof claims !== "object" || Array.isArray(claims)) {
+        return error2;
+      }
+      Object.defineProperty(error2, "oidcClaims", { value: claims });
+    } catch {
+    }
+    return error2;
+  };
+  const auth5 = async ({ installationId, repositoryNames, permissions }) => {
+    try {
+      const { data } = await request2(
+        "POST /app/installations/{installation_id}/access_tokens{?client_id}",
+        {
+          installation_id: installationId,
+          client_id: clientId,
+          repositories: repositoryNames,
+          permissions,
+          headers: { authorization: `Bearer ${token}` }
+        }
+      );
+      return { token: data.token, expiresAt: data.expires_at };
+    } catch (error2) {
+      throw attachOidcClaims(error2);
+    }
+  };
+  auth5.hook = async (hookRequest, route, parameters) => {
+    try {
+      const endpoint2 = hookRequest.endpoint(route, parameters);
+      const url = new URL(endpoint2.url);
+      url.searchParams.set("client_id", clientId);
+      endpoint2.url = url.toString();
+      endpoint2.headers.authorization = `Bearer ${token}`;
+      return await hookRequest(endpoint2);
+    } catch (error2) {
+      throw attachOidcClaims(error2);
+    }
+  };
+  return auth5;
+}
+
 // lib/main.js
 async function main(clientId, privateKey, enterprise, owner, repositories, permissions, core, createAppAuth2, request2, skipTokenRevoke) {
   if (enterprise && (owner || repositories.length > 0)) {
     throw new Error("Cannot use 'enterprise' input with 'owner' or 'repositories' inputs");
   }
+  if (enterprise && !privateKey) {
+    throw new Error("The 'enterprise' input requires 'private-key'; OIDC authentication is not supported for enterprise installations.");
+  }
   const target = resolveInstallationTarget(enterprise, owner, repositories, core);
-  const auth5 = createAppAuth2({
-    appId: clientId,
-    privateKey,
-    request: request2
-  });
+  if (!privateKey) {
+    core.info("No 'private-key' provided; authenticating with GitHub Actions OIDC.");
+  }
+  const auth5 = privateKey ? createAppAuth2({ appId: clientId, privateKey, request: request2 }) : await createOidcAuth(clientId, core, request2);
   const { authentication, installationId, appSlug } = await pRetry(
     () => getTokenFromTarget(request2, auth5, target, permissions),
     createTokenRetryOptions(core, getTokenRetryDescription(target))
@@ -24204,6 +24267,7 @@ function createTokenRetryOptions(core, targetDescription) {
   return {
     shouldRetry: ({ error: error2 }) => error2.status >= 500 || isNetworkError(error2),
     onFailedAttempt: (context) => {
+      if (context.error.oidcClaims) return;
       core.info(
         `Failed to create token for ${targetDescription} (attempt ${context.attemptNumber}): ${context.error.message}`
       );
@@ -24307,7 +24371,12 @@ async function run() {
   }
   const privateKey = getInput("private-key");
   if (!privateKey) {
-    throw new Error("The 'private-key' input must be set to a non-empty string. If using a secret or variable, ensure it is available in this workflow context.");
+    if (!process.env.ACTIONS_ID_TOKEN_REQUEST_URL || !process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN) {
+      throw new Error("The 'private-key' input must be set to a non-empty string, or the workflow must have 'id-token: write' permissions to authenticate with OIDC. If using a secret or variable, ensure it is available in this workflow context.");
+    }
+    if (!getInput("client-id")) {
+      throw new Error("The 'client-id' input is required for OIDC authentication. The deprecated 'app-id' input is only supported with 'private-key'.");
+    }
   }
   const enterprise = getInput("enterprise");
   const owner = getInput("owner");
@@ -24328,8 +24397,21 @@ async function run() {
   );
 }
 var main_default = run().catch((error2) => {
-  console.error(error2);
-  setFailed(error2.message);
+  let message = error2.message;
+  if (error2.oidcClaims) {
+    const claimsGroup = "OIDC token claims";
+    startGroup(claimsGroup);
+    info(JSON.stringify(error2.oidcClaims, null, 2));
+    endGroup();
+    startGroup("Error details");
+    console.log(error2);
+    endGroup();
+    message = `HTTP ${error2.status}: ${error2.message}
+Check whether the ${claimsGroup} in the step log match any of your GitHub App's trust policies.`;
+  } else {
+    console.error(error2);
+  }
+  setFailed(message);
 });
 /*! Bundled license information:
 
