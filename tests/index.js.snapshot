@@ -936,7 +936,7 @@ exports[`post-revoke-token-fail-response.test.js > stderr 1`] = `
 `;
 
 exports[`post-revoke-token-fail-response.test.js > stdout 1`] = `
-::warning::Token revocation failed: 
+::warning::Token revocation failed: Bad credentials
 `;
 
 exports[`post-token-expired.test.js > stderr 1`] = `

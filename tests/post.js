@@ -20,7 +20,7 @@ export function testPost(meta, options) {
           method: "DELETE",
           headers: { authorization: `token ${env.STATE_token}` },
         })
-        .reply(options.revokeStatus);
+        .reply(options.revokeStatus, options.revokeBody);
     }
 
     await import("../post.js");

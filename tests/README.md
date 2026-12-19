@@ -47,7 +47,7 @@ The expected exit code defaults to `0`, including when the action retries succes
 
 - Use [testInputs](main-missing-private-key.test.js) for validation without API requests. `messageOnly` keeps error output free of stack traces.
 - Use [test](main-enterprise-only-success.test.js) for the main step with mocked requests. Installation lookup and token creation succeed by default. Use `setup` to [queue an error before a retry](main-enterprise-fail-response.test.js) or [override token creation](main-oidc-401-access-token.test.js).
-- Use [testPost](post-token-set.test.js) for token revocation. Set `revokeStatus` when you expect a revocation request.
+- Use [testPost](post-token-set.test.js) for token revocation. Set `revokeStatus` when you expect a revocation request, and `revokeBody` when the response needs a body.
 - Override environment defaults in `env`. Use `undefined` to unset a variable. Keep side effects inside `setup` so importing the file doesn't change the runner.
 
 ### OIDC scenarios
