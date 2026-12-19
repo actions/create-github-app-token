@@ -1,8 +1,7 @@
-delete process.env.GITHUB_REPOSITORY;
-
 // Verify `main` exits with an error when `GITHUB_REPOSITORY` is missing.
-try {
-  await import("../main.js");
-} catch (error) {
-  console.error(error.message);
-}
+import { testInputs } from "./main.js";
+
+export default await testInputs(import.meta, {
+  expectedExitCode: 1,
+  env: { GITHUB_REPOSITORY: undefined },
+});

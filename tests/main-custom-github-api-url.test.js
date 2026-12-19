@@ -1,14 +1,10 @@
-import { DEFAULT_ENV, test } from "./main.js";
+// Installation lookup and token creation both use the custom GitHub API URL.
+import { DEFAULT_ENV, REPO_NAME, test } from "./main.js";
 
-// Verify that main works with a custom GitHub API URL passed as `github-api-url` input
-await test(
-  () => {
-    process.env.INPUT_OWNER = process.env.GITHUB_REPOSITORY_OWNER;
-    const currentRepoName = process.env.GITHUB_REPOSITORY.split("/")[1];
-    process.env.INPUT_REPOSITORIES = currentRepoName;
-  },
-  {
-    ...DEFAULT_ENV,
+export default await test(import.meta, {
+  env: {
+    INPUT_OWNER: DEFAULT_ENV.GITHUB_REPOSITORY_OWNER,
+    INPUT_REPOSITORIES: REPO_NAME,
     "INPUT_GITHUB-API-URL": "https://github.acme-inc.com/api/v3",
-  }
-);
+  },
+});

@@ -1,14 +1,8 @@
-process.env.GITHUB_REPOSITORY = "actions/create-github-app-token";
-process.env.GITHUB_REPOSITORY_OWNER = "actions";
-process.env.HTTPS_PROXY = "http://127.0.0.1:3128";
+// Token creation fails if a proxy is configured without native Node.js proxy support.
+import { testInputs } from "./main.js";
 
-const originalConsoleError = console.error;
-console.error = (...args) => {
-  originalConsoleError(
-    ...args.map((arg) => (arg instanceof Error ? arg.message : arg)),
-  );
-};
-
-await import("../main.js");
-await new Promise((resolve) => setImmediate(resolve));
-process.exitCode = 0;
+export default await testInputs(import.meta, {
+  expectedExitCode: 1,
+  messageOnly: true,
+  env: { HTTPS_PROXY: "http://127.0.0.1:3128" },
+});

@@ -1,13 +1,7 @@
-import { DEFAULT_ENV } from "./main.js";
-
 // Verify `main` exits with an error when `enterprise` is used with `repositories` input.
-// Set up environment with enterprise and repositories set
-for (const [key, value] of Object.entries(DEFAULT_ENV)) {
-  process.env[key] = value;
-}
+import { testInputs } from "./main.js";
 
-process.env.INPUT_ENTERPRISE = "test-enterprise";
-process.env.INPUT_REPOSITORIES = "repo1,repo2";
-
-const { default: promise } = await import("../main.js");
-await promise;
+export default await testInputs(import.meta, {
+  expectedExitCode: 1,
+  env: { INPUT_ENTERPRISE: "test-enterprise", INPUT_REPOSITORIES: "repo1,repo2" },
+});

@@ -1,13 +1,8 @@
-process.env["INPUT_GITHUB-API-URL"] = "https://api.github.com";
-process.env.HTTPS_PROXY = "http://127.0.0.1:3128";
+// The post step fails before revocation if a proxy is configured without native Node.js proxy support.
+import { testPost } from "./post.js";
 
-const originalConsoleError = console.error;
-console.error = (...args) => {
-  originalConsoleError(
-    ...args.map((arg) => (arg instanceof Error ? arg.message : arg)),
-  );
-};
-
-await import("../post.js");
-await new Promise((resolve) => setImmediate(resolve));
-process.exitCode = 0;
+export default await testPost(import.meta, {
+  expectedExitCode: 1,
+  messageOnly: true,
+  env: { HTTPS_PROXY: "http://127.0.0.1:3128" },
+});

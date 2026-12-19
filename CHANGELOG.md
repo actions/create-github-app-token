@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.5.0](https://github.com/actions/create-github-app-token/compare/v3.4.0...v3.5.0) (2026-12-18)
+
+
+### Features
+
+* support GitHub Actions OIDC authentication ([#434](https://github.com/actions/create-github-app-token/issues/434)) ([65cdc59](https://github.com/actions/create-github-app-token/commit/65cdc59a021c1c0107a8408455c8858681b92033))
+
+
+### Bug Fixes
+
+* **deps:** bump @octokit/request from 10.0.16 to 10.0.19 in the production-dependencies group ([#423](https://github.com/actions/create-github-app-token/issues/423)) ([b683997](https://github.com/actions/create-github-app-token/commit/b683997c55463d62cfe7c114ee20ede9872fb447))
+* **deps:** bump p-retry from 8.0.1 to 9.0.0 ([#418](https://github.com/actions/create-github-app-token/issues/418)) ([dfd707c](https://github.com/actions/create-github-app-token/commit/dfd707cab9acab8d10acd802f1cde7a30f17d644))
+
+## [3.4.0](https://github.com/actions/create-github-app-token/compare/v3.3.0...v3.4.0) (2026-11-18)
+
+
+### Bug Fixes
+
+* **deps:** bump undici ([#406](https://github.com/actions/create-github-app-token/issues/406)) ([18e9994](https://github.com/actions/create-github-app-token/commit/18e9994c8d13ac7c7e2bbcc3355a1a4f31d30de7))
+
 ## [3.3.0](https://github.com/actions/create-github-app-token/compare/v3.2.0...v3.3.0) (2026-10-12)
 
 
