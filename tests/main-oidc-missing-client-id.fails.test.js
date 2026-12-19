@@ -15,4 +15,3 @@ console.error = (err) => _error(err?.message ?? err);
 // Verify the deprecated `app-id` input is rejected for OIDC authentication.
 const { default: promise } = await import("../main.js");
 await promise;
-process.exitCode = 0;
