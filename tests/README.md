@@ -20,7 +20,7 @@ npm test
 
 ## How the tests work
 
-The runner imports each scenario to read its expected exit code, then runs the file in a separate Node.js process. It checks the actual exit code independently of the [stdout and stderr snapshots](index.js.snapshot). Updating snapshots never changes the expected exit code.
+The runner imports each scenario to read its expected exit code, then runs the file in a separate Node.js process. It compares stdout and stderr with their [snapshots](index.js.snapshot) even when a stream is empty. It checks the exit code separately, so updating snapshots never changes the expected exit code.
 
 To update snapshots after an intentional change:
 
