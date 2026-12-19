@@ -1,5 +1,13 @@
+exports[`action-deprecated-inputs.test.js > stderr 1`] = `
+
+`;
+
 exports[`action-deprecated-inputs.test.js > stdout 1`] = `
 app-id — Use 'client-id' instead.
+`;
+
+exports[`main-app-id-fallback.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-app-id-fallback.test.js > stdout 1`] = `
@@ -19,6 +27,10 @@ POST /app/installations/123456/access_tokens
 {"repositories":["create-github-app-token"]}
 `;
 
+exports[`main-client-id-precedence.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-client-id-precedence.test.js > stdout 1`] = `
 Inputs 'owner' and 'repositories' are not set. Creating token for this repository (actions/create-github-app-token).
 ::add-mask::ghs_16C7e42F292c6912E7710c838347Ae178B4a
@@ -34,6 +46,10 @@ Inputs 'owner' and 'repositories' are not set. Creating token for this repositor
 GET /repos/actions/create-github-app-token/installation
 POST /app/installations/123456/access_tokens
 {"repositories":["create-github-app-token"]}
+`;
+
+exports[`main-custom-github-api-url.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-custom-github-api-url.test.js > stdout 1`] = `
@@ -52,6 +68,10 @@ Inputs 'owner' and 'repositories' are set. Creating token for the following repo
 GET /api/v3/repos/actions/create-github-app-token/installation
 POST /api/v3/app/installations/123456/access_tokens
 {"repositories":["create-github-app-token"]}
+`;
+
+exports[`main-enterprise-fail-response.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-enterprise-fail-response.test.js > stdout 1`] = `
@@ -101,6 +121,10 @@ exports[`main-enterprise-mutual-exclusivity-repositories.test.js > stdout 1`] = 
 ::error::Cannot use 'enterprise' input with 'owner' or 'repositories' inputs
 `;
 
+exports[`main-enterprise-only-success.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-enterprise-only-success.test.js > stdout 1`] = `
 Creating enterprise installation token for enterprise "test-enterprise".
 ::add-mask::ghs_16C7e42F292c6912E7710c838347Ae178B4a
@@ -116,6 +140,10 @@ Creating enterprise installation token for enterprise "test-enterprise".
 GET /enterprises/test-enterprise/installation
 POST /app/installations/123456/access_tokens
 null
+`;
+
+exports[`main-enterprise-token-permissions-set.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-enterprise-token-permissions-set.test.js > stdout 1`] = `
@@ -147,6 +175,10 @@ exports[`main-missing-owner.test.js > stderr 1`] = `
 GITHUB_REPOSITORY_OWNER missing, must be set to '<owner>'
 `;
 
+exports[`main-missing-owner.test.js > stdout 1`] = `
+
+`;
+
 exports[`main-missing-private-key.test.js > stderr 1`] = `
 The 'private-key' input must be set to a non-empty string, or the workflow must have 'id-token: write' permissions to authenticate with OIDC. If using a secret or variable, ensure it is available in this workflow context.
 `;
@@ -157,6 +189,14 @@ exports[`main-missing-private-key.test.js > stdout 1`] = `
 
 exports[`main-missing-repository.test.js > stderr 1`] = `
 GITHUB_REPOSITORY missing, must be set to '<owner>/<repo>'
+`;
+
+exports[`main-missing-repository.test.js > stdout 1`] = `
+
+`;
+
+exports[`main-oidc-401-access-token.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-oidc-401-access-token.test.js > stdout 1`] = `
@@ -201,6 +241,10 @@ GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
 GET /repos/actions/create-github-app-token/installation?client_id=Iv1.0123456789abcdef
 POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
 {"repositories":["create-github-app-token"]}
+`;
+
+exports[`main-oidc-401-installation-lookup.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-oidc-401-installation-lookup.test.js > stdout 1`] = `
@@ -388,6 +432,10 @@ GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
 GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
 `;
 
+exports[`main-oidc-custom-server-url.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-oidc-custom-server-url.test.js > stdout 1`] = `
 Input 'repositories' is not set. Creating token for all repositories owned by actions.
 No 'private-key' provided; authenticating with GitHub Actions OIDC.
@@ -426,6 +474,10 @@ exports[`main-oidc-missing-client-id.test.js > stdout 1`] = `
 ::error::The 'client-id' input is required for OIDC authentication. The deprecated 'app-id' input is only supported with 'private-key'.
 `;
 
+exports[`main-oidc-token-permissions-set.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-oidc-token-permissions-set.test.js > stdout 1`] = `
 Inputs 'owner' and 'repositories' are not set. Creating token for this repository (actions/create-github-app-token).
 No 'private-key' provided; authenticating with GitHub Actions OIDC.
@@ -446,6 +498,10 @@ GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
 GET /repos/actions/create-github-app-token/installation?client_id=Iv1.0123456789abcdef
 POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
 {"repositories":["create-github-app-token"],"permissions":{"issues":"write"}}
+`;
+
+exports[`main-private-key-with-escaped-newlines.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-private-key-with-escaped-newlines.test.js > stdout 1`] = `
@@ -528,6 +584,10 @@ Failed to create token for "smockle" (attempt 1): Forbidden
 GET /users/smockle/installation
 `;
 
+exports[`main-token-get-owner-set-fail-response.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-token-get-owner-set-fail-response.test.js > stdout 1`] = `
 Input 'repositories' is not set. Creating token for all repositories owned by smockle.
 Failed to create token for "smockle" (attempt 1): GitHub API not available
@@ -547,6 +607,10 @@ POST /app/installations/123456/access_tokens
 null
 `;
 
+exports[`main-token-get-owner-set-repo-empty.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-token-get-owner-set-repo-empty.test.js > stdout 1`] = `
 Input 'repositories' is not set. Creating token for all repositories owned by actions.
 ::add-mask::ghs_16C7e42F292c6912E7710c838347Ae178B4a
@@ -562,6 +626,10 @@ Input 'repositories' is not set. Creating token for all repositories owned by ac
 GET /users/actions/installation
 POST /app/installations/123456/access_tokens
 null
+`;
+
+exports[`main-token-get-owner-set-repo-fail-response.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-token-get-owner-set-repo-fail-response.test.js > stdout 1`] = `
@@ -582,6 +650,10 @@ GET /repos/actions/failed-repo/installation
 GET /repos/actions/failed-repo/installation
 POST /app/installations/123456/access_tokens
 {"repositories":["failed-repo"]}
+`;
+
+exports[`main-token-get-owner-set-repo-full-name.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-token-get-owner-set-repo-full-name.test.js > stdout 1`] = `
@@ -610,6 +682,10 @@ exports[`main-token-get-owner-set-repo-invalid-format.test.js > stdout 1`] = `
 ::error::Invalid repository 'octocat/hello-world/extra'. Expected 'repository' or 'owner/repository'.
 `;
 
+exports[`main-token-get-owner-set-repo-network-error.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-token-get-owner-set-repo-network-error.test.js > stdout 1`] = `
 Inputs 'owner' and 'repositories' are set. Creating token for the following repositories:
 - actions/network-repo
@@ -628,6 +704,10 @@ GET /repos/actions/network-repo/installation
 GET /repos/actions/network-repo/installation
 POST /app/installations/123456/access_tokens
 {"repositories":["network-repo"]}
+`;
+
+exports[`main-token-get-owner-set-repo-non-current-full-name.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-token-get-owner-set-repo-non-current-full-name.test.js > stdout 1`] = `
@@ -657,6 +737,10 @@ exports[`main-token-get-owner-set-repo-owner-mismatch.test.js > stdout 1`] = `
 ::error::Repository 'octocat/hello-world' includes owner 'octocat', which does not match the resolved owner 'actions'.
 `;
 
+exports[`main-token-get-owner-set-repo-set-to-many-newline.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-token-get-owner-set-repo-set-to-many-newline.test.js > stdout 1`] = `
 Inputs 'owner' and 'repositories' are set. Creating token for the following repositories:
 - actions/create-github-app-token
@@ -675,6 +759,10 @@ Inputs 'owner' and 'repositories' are set. Creating token for the following repo
 GET /repos/actions/create-github-app-token/installation
 POST /app/installations/123456/access_tokens
 {"repositories":["create-github-app-token","toolkit","checkout"]}
+`;
+
+exports[`main-token-get-owner-set-repo-set-to-many.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-token-get-owner-set-repo-set-to-many.test.js > stdout 1`] = `
@@ -697,6 +785,10 @@ POST /app/installations/123456/access_tokens
 {"repositories":["create-github-app-token","toolkit","checkout"]}
 `;
 
+exports[`main-token-get-owner-set-repo-set-to-one.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-token-get-owner-set-repo-set-to-one.test.js > stdout 1`] = `
 Inputs 'owner' and 'repositories' are set. Creating token for the following repositories:
 - actions/create-github-app-token
@@ -715,6 +807,10 @@ POST /app/installations/123456/access_tokens
 {"repositories":["create-github-app-token"]}
 `;
 
+exports[`main-token-get-owner-set-repo-unset.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-token-get-owner-set-repo-unset.test.js > stdout 1`] = `
 Input 'repositories' is not set. Creating token for all repositories owned by actions.
 ::add-mask::ghs_16C7e42F292c6912E7710c838347Ae178B4a
@@ -730,6 +826,10 @@ Input 'repositories' is not set. Creating token for all repositories owned by ac
 GET /users/actions/installation
 POST /app/installations/123456/access_tokens
 null
+`;
+
+exports[`main-token-get-owner-unset-repo-full-name-and-bare.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-token-get-owner-unset-repo-full-name-and-bare.test.js > stdout 1`] = `
@@ -759,6 +859,10 @@ exports[`main-token-get-owner-unset-repo-owner-mismatch.test.js > stdout 1`] = `
 ::error::Repository 'octocat/hello-world' includes owner 'octocat', which does not match the resolved owner 'actions'.
 `;
 
+exports[`main-token-get-owner-unset-repo-set.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-token-get-owner-unset-repo-set.test.js > stdout 1`] = `
 No 'owner' input provided. Using default owner 'actions' to create token for the following repositories:
 - actions/create-github-app-token
@@ -777,6 +881,10 @@ POST /app/installations/123456/access_tokens
 {"repositories":["create-github-app-token"]}
 `;
 
+exports[`main-token-get-owner-unset-repo-unset.test.js > stderr 1`] = `
+
+`;
+
 exports[`main-token-get-owner-unset-repo-unset.test.js > stdout 1`] = `
 Inputs 'owner' and 'repositories' are not set. Creating token for this repository (actions/create-github-app-token).
 ::add-mask::ghs_16C7e42F292c6912E7710c838347Ae178B4a
@@ -792,6 +900,10 @@ Inputs 'owner' and 'repositories' are not set. Creating token for this repositor
 GET /repos/actions/create-github-app-token/installation
 POST /app/installations/123456/access_tokens
 {"repositories":["create-github-app-token"]}
+`;
+
+exports[`main-token-permissions-set.test.js > stderr 1`] = `
+
 `;
 
 exports[`main-token-permissions-set.test.js > stdout 1`] = `
@@ -819,20 +931,40 @@ exports[`post-proxy-requires-native-support.test.js > stdout 1`] = `
 ::error::A proxy environment variable is set, but Node.js native proxy support is not enabled. Set NODE_USE_ENV_PROXY=1 for this action step.
 `;
 
+exports[`post-revoke-token-fail-response.test.js > stderr 1`] = `
+
+`;
+
 exports[`post-revoke-token-fail-response.test.js > stdout 1`] = `
 ::warning::Token revocation failed: 
+`;
+
+exports[`post-token-expired.test.js > stderr 1`] = `
+
 `;
 
 exports[`post-token-expired.test.js > stdout 1`] = `
 Token expired, skipping token revocation
 `;
 
+exports[`post-token-set.test.js > stderr 1`] = `
+
+`;
+
 exports[`post-token-set.test.js > stdout 1`] = `
 Token revoked
 `;
 
+exports[`post-token-skipped.test.js > stderr 1`] = `
+
+`;
+
 exports[`post-token-skipped.test.js > stdout 1`] = `
 Token revocation was skipped
+`;
+
+exports[`post-token-unset.test.js > stderr 1`] = `
+
 `;
 
 exports[`post-token-unset.test.js > stdout 1`] = `

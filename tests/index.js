@@ -78,12 +78,10 @@ for (const file of testFiles) {
     }
 
     await t.test("stderr", (t) => {
-      if (trimmedStderr) t.assert.snapshot(trimmedStderr);
-      else t.assert.strictEqual(trimmedStderr, "");
+      t.assert.snapshot(trimmedStderr);
     });
     await t.test("stdout", (t) => {
-      if (trimmedStdout) t.assert.snapshot(trimmedStdout);
-      else t.assert.strictEqual(trimmedStdout, "");
+      t.assert.snapshot(trimmedStdout);
     });
   });
 }
