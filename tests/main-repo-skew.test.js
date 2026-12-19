@@ -1,30 +1,14 @@
+// The action retries with the server's clock when GitHub rejects the JWT's issued-at time.
 import { mock } from "node:test";
 
 import { test } from "./main.js";
 
-// Verify `main` retry when the clock has drifted.
-await test((mockPool) => {
-  process.env.INPUT_OWNER = "actions";
-  process.env.INPUT_REPOSITORIES = "failed-repo";
-  const owner = process.env.INPUT_OWNER;
-  const repo = process.env.INPUT_REPOSITORIES;
-  const mockInstallationId = "123456";
-  const mockAppSlug = "github-actions";
-
-  mock.timers.enable({ apis: ["Date"], now: 0 });
-
-  mockPool
-    .intercept({
-      path: `/repos/${owner}/${repo}/installation`,
-      method: "GET",
-      headers: {
-        accept: "application/vnd.github.v3+json",
-        "user-agent": "actions/create-github-app-token",
-        // Intentionally omitting the `authorization` header, since JWT creation is not idempotent.
-      },
-    })
-    .reply(({ headers }) => {
-      const [_, jwt] = (headers.authorization || "").split(" ");
+export default await test(import.meta, {
+  env: { INPUT_OWNER: "actions", INPUT_REPOSITORIES: "failed-repo" },
+  setup({ installation }) {
+    mock.timers.enable({ apis: ["Date"], now: 0 });
+    installation.reply(({ headers }) => {
+      const [, jwt] = (headers.authorization || "").split(" ");
       const payload = JSON.parse(
         Buffer.from(jwt.split(".")[1], "base64").toString(),
       );
@@ -47,18 +31,15 @@ await test((mockPool) => {
 
       return {
         statusCode: 200,
-        data: {
-          id: mockInstallationId,
-          app_slug: mockAppSlug,
-        },
+        data: { id: "123456", app_slug: "github-actions" },
         responseOptions: {
           headers: {
             "content-type": "application/json",
           },
         },
       };
-    })
-    .times(2);
+    }).times(2);
+  },
 }).finally(() => {
-  mock.timers.reset();
+  if (import.meta.main) mock.timers.reset();
 });

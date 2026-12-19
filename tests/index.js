@@ -4,10 +4,16 @@ import { stripVTControlCharacters } from "node:util";
 
 import { snapshot, test } from "node:test";
 
+import { test as testMain } from "./main.js";
+
 // Serialize strings as-is so multiline output is human-readable in snapshots
 snapshot.setDefaultSnapshotSerializers([
   (value) => (typeof value === "string" ? value : undefined),
 ]);
+
+test("omitting import.meta cannot silently skip a scenario", async (t) => {
+  await t.assert.rejects(testMain({ env: {} }), /Pass import\.meta/);
+});
 
 // Get all files in tests directory
 const files = readdirSync("tests");
@@ -18,7 +24,9 @@ const ignore = [
   "index.js.snapshot",
   "main.js",
   "mock-agent.js",
+  "post.js",
   "README.md",
+  "scenario.js",
 ];
 
 const testFiles = files.filter((file) => !ignore.includes(file)).sort();
@@ -29,6 +37,10 @@ for (const file of testFiles) {
     throw new Error(`File ${file} does not end with .test.js`);
   }
   test(file, async (t) => {
+    const { default: scenario } = await import(`./${file}`);
+    const { expectedExitCode } = scenario;
+    t.assert.ok(Number.isInteger(expectedExitCode), "Expected an integer exit code");
+
     // Override Actions environment variables that change `core`’s behavior
     const {
       GITHUB_OUTPUT,
@@ -52,7 +64,7 @@ for (const file of testFiles) {
     if (error) throw error;
 
     await t.test("exit code", (t) => {
-      t.assert.strictEqual(status, file.endsWith(".fails.test.js") ? 1 : 0);
+      t.assert.strictEqual(status, expectedExitCode);
     });
     const trimmedStderr = stripVTControlCharacters(stderr).replace(/\r?\n$/, "");
     const trimmedStdout = stripVTControlCharacters(stdout).replace(/\r?\n$/, "");

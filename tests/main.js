@@ -1,12 +1,14 @@
 // Base for all `main` tests.
 // @ts-check
-import { createServer, STATUS_CODES } from "node:http";
-
 import { createMockAgent } from "./mock-agent.js";
+import { scenario } from "./scenario.js";
 
 export const DEFAULT_ENV = {
   GITHUB_REPOSITORY_OWNER: "actions",
   GITHUB_REPOSITORY: "actions/create-github-app-token",
+  INPUT_ENTERPRISE: undefined,
+  INPUT_OWNER: undefined,
+  INPUT_REPOSITORIES: undefined,
   // inputs are set as environment variables with the prefix INPUT_
   // https://docs.github.com/actions/creating-actions/metadata-syntax-for-github-actions#example-specifying-inputs
   "INPUT_GITHUB-API-URL": "https://api.github.com",
@@ -44,9 +46,10 @@ x3WQZRiXlWejSMUAHuMwXrhGlltF3lw83+xAjnqsVp75kGS6OH61
   "INPUT_PERMISSION-ADMINISTRATION": "",
 };
 
+export const REPO_NAME = DEFAULT_ENV.GITHUB_REPOSITORY.split("/")[1];
+
 // Authenticate with GitHub Actions OIDC instead of a private key.
 export const OIDC_ENV = {
-  ...DEFAULT_ENV,
   GITHUB_SERVER_URL: "https://github.com",
   "INPUT_PRIVATE-KEY": "",
   INPUT_ENTERPRISE: "",
@@ -79,34 +82,11 @@ export const OIDC_OWNER_ENV = {
 };
 
 /**
- * @param {401 | 403} status
- * @returns {(mockPool: import("undici").MockPool) => void}
- */
-export function mockOidcInstallationError(status) {
-  return (mockPool) => {
-    mockPool
-      .intercept({
-        path: `/users/${process.env.INPUT_OWNER}/installation?client_id=${process.env["INPUT_CLIENT-ID"]}`,
-        method: "GET",
-        headers: {
-          accept: "application/vnd.github.v3+json",
-          "user-agent": "actions/create-github-app-token",
-          authorization: `Bearer ${process.env.OIDC_TEST_TOKEN}`,
-        },
-      })
-      .reply(
-        status,
-        { message: STATUS_CODES[status] },
-        { headers: { "content-type": "application/json" } },
-      );
-  };
-}
-
-/**
  * Starts a local server that mimics the Actions OIDC token endpoint, because
  * `core.getIDToken()` uses `@actions/http-client`, which `MockAgent` can't intercept.
  */
 async function startOidcServer() {
+  const { createServer } = await import("node:http");
   /** @type {string[]} */
   const requests = [];
   const server = createServer((request, response) => {
@@ -140,85 +120,100 @@ async function startOidcServer() {
   };
 }
 
-export async function test(cb = (_mockPool) => {}, env = DEFAULT_ENV) {
-  for (const [key, value] of Object.entries(env)) {
-    process.env[key] = value;
-  }
+async function runMain() {
+  const { default: promise } = await import("../main.js");
+  await promise;
+}
 
-  // Set up mocking
+// Input validation runs without the OIDC server or the request log.
+export function testInputs(meta, options) {
+  const env = { ...DEFAULT_ENV, ...options.env };
+  return scenario(meta, { ...options, env }, async () => {
+    await createMockAgent();
+    // Missing repository context throws during import, before the action can call setFailed.
+    try {
+      await runMain();
+    } catch (error) {
+      if (!(error instanceof Error) || (env.GITHUB_REPOSITORY && env.GITHUB_REPOSITORY_OWNER)) throw error;
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+  });
+}
+
+export function test(meta, options = {}) {
+  const env = { ...DEFAULT_ENV, ...options.env };
+  return scenario(meta, { ...options, env }, () => runWithMocks(env, options.setup));
+}
+
+function installationPath(env) {
+  const enterprise = env.INPUT_ENTERPRISE?.trim();
+  if (enterprise) return `/enterprises/${enterprise}/installation`;
+
+  const owner = env.INPUT_OWNER?.trim();
+  const first = env.INPUT_REPOSITORIES?.split(/[\n,]+/)
+    .map((repository) => repository.trim())
+    .find(Boolean);
+  if (owner && !first) return `/users/${owner}/installation`;
+
+  const repo = first?.split("/").pop() ?? env.GITHUB_REPOSITORY.split("/")[1];
+  return `/repos/${owner || env.GITHUB_REPOSITORY_OWNER}/${encodeURIComponent(repo)}/installation`;
+}
+
+const json = { headers: { "content-type": "application/json" } };
+
+/** @param {401 | 403 | 404 | 500} status */
+export function mockInstallationError(status) {
+  return async ({ installation }) => {
+    if (status === 500) {
+      installation.reply(status, "GitHub API not available");
+      return;
+    }
+
+    const { STATUS_CODES } = await import("node:http");
+    installation.reply(status, { message: STATUS_CODES[status] }, json);
+  };
+}
+
+async function runWithMocks(env, setup) {
   const baseUrl = new URL(env["INPUT_GITHUB-API-URL"]);
   const basePath = baseUrl.pathname === "/" ? "" : baseUrl.pathname;
-  const mockAgent = createMockAgent({ enableCallHistory: true });
+  const mockAgent = await createMockAgent({ enableCallHistory: true });
   const mockPool = mockAgent.get(baseUrl.origin);
 
-  // Calling `auth({ type: "app" })` to obtain a JWT doesn’t make network requests, so no need to intercept.
-
-  // Without a private key, the action authenticates with an OIDC token and passes `client_id`.
   const oidcServer = env["INPUT_PRIVATE-KEY"] ? undefined : await startOidcServer();
   const clientIdQuery = oidcServer ? `?client_id=${env["INPUT_CLIENT-ID"]}` : "";
+  const headers = {
+    accept: "application/vnd.github.v3+json",
+    "user-agent": "actions/create-github-app-token",
+  };
+  // Only OIDC has a deterministic authorization header.
+  if (oidcServer) headers.authorization = `Bearer ${env.OIDC_TEST_TOKEN}`;
 
-  // Undici uses the first matching interceptor, so register scenario overrides first.
-  cb(mockPool);
+  const installationId = "123456";
+  const installation = mockPool.intercept({
+    path: `${basePath}${installationPath(env)}${clientIdQuery}`,
+    method: "GET",
+    headers,
+  });
+  const token = mockPool.intercept({
+    path: `${basePath}/app/installations/${installationId}/access_tokens${clientIdQuery}`,
+    method: "POST",
+    headers,
+  });
 
-  // JWT creation is not idempotent, so the `authorization` header is only asserted for OIDC.
-  const authorization = oidcServer
-    ? { authorization: `Bearer ${process.env.OIDC_TEST_TOKEN}` }
-    : {};
-
-  // Mock installation ID and app slug request
-  const mockInstallationId = "123456";
-  const mockAppSlug = "github-actions";
-  const owner = env.INPUT_OWNER || env.GITHUB_REPOSITORY_OWNER;
-  const currentRepoName = env.GITHUB_REPOSITORY.split("/")[1];
-  const firstRepositoryInput =
-    (env.INPUT_REPOSITORIES ?? currentRepoName)
-      .split(/[\n,]+/)
-      .map((repository) => repository.trim())
-      .find(Boolean) ?? currentRepoName;
-  const repo = encodeURIComponent(
-    firstRepositoryInput.split("/").pop() || firstRepositoryInput
-  );
-
-  mockPool
-    .intercept({
-      path: `${basePath}/repos/${owner}/${repo}/installation${clientIdQuery}`,
-      method: "GET",
-      headers: {
-        accept: "application/vnd.github.v3+json",
-        "user-agent": "actions/create-github-app-token",
-        ...authorization,
-      },
-    })
-    .reply(
-      200,
-      { id: mockInstallationId, app_slug: mockAppSlug },
-      { headers: { "content-type": "application/json" } }
-    );
+  // Undici consumes replies in order, so a retry gets the default success response.
+  await setup?.({ installation, token });
+  installation.reply(200, { id: installationId, app_slug: "github-actions" }, json);
 
   // Mock installation access token request
   const mockInstallationAccessToken =
     "ghs_16C7e42F292c6912E7710c838347Ae178B4a"; // This token is invalidated. It’s from https://docs.github.com/en/rest/apps/apps?apiVersion=2022-11-28#create-an-installation-access-token-for-an-app.
   const mockExpiresAt = "2016-07-11T22:14:10Z";
 
-  mockPool
-    .intercept({
-      path: `${basePath}/app/installations/${mockInstallationId}/access_tokens${clientIdQuery}`,
-      method: "POST",
-      headers: {
-        accept: "application/vnd.github.v3+json",
-        "user-agent": "actions/create-github-app-token",
-        ...authorization,
-      },
-    })
-    .reply(
-      201,
-      { token: mockInstallationAccessToken, expires_at: mockExpiresAt },
-      { headers: { "content-type": "application/json" } }
-    );
+  token.reply(201, { token: mockInstallationAccessToken, expires_at: mockExpiresAt }, json);
 
-  // Run the main script
-  const { default: promise } = await import("../main.js");
-  await promise;
+  await runMain();
 
   if (oidcServer) {
     await oidcServer.close();

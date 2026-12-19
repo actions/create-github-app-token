@@ -20,7 +20,7 @@ npm test
 
 ## How the tests work
 
-The output from the tests is captured into a snapshot ([tests/index.js.snapshot](index.js.snapshot)). It includes all requests sent by our scripts to verify it's working correctly and to prevent regressions.
+The runner imports each scenario to read its expected exit code, then runs the file in a separate Node.js process. It checks the actual exit code independently of the [stdout and stderr snapshots](index.js.snapshot). Updating snapshots never changes the expected exit code.
 
 To update snapshots after an intentional change:
 
@@ -30,14 +30,27 @@ node --test --test-update-snapshots tests/index.js
 
 ## How to add a new test
 
-For both `main.js` and `post.js`, the runner checks the exit code separately from the output snapshots. Name the file according to how the action should exit:
+Give the file a descriptive name ending in `.test.js`. Start with a brief comment describing the expected behavior. Export the scenario and pass `import.meta` so the helper runs the action only when Node executes the file directly.
 
-- Success (exit code `0`): [main-token-permissions-set.test.js](main-token-permissions-set.test.js)
-- Failure (exit code `1`): [main-missing-client-and-app-id.fails.test.js](main-missing-client-and-app-id.fails.test.js)
+```js
+// Verify `main` exits with an error when neither `client-id` nor `app-id` is set.
+import { testInputs } from "./main.js";
 
-Use `.fails.test.js` only when the action should fail, not when it recovers from an error. Don't reset the action's exit code.
+export default await testInputs(import.meta, {
+  expectedExitCode: 1,
+  messageOnly: true,
+  env: { "INPUT_CLIENT-ID": "", "INPUT_APP-ID": "" },
+});
+```
+
+The expected exit code defaults to `0`, including when the action retries successfully or [logs a warning](post-revoke-token-fail-response.test.js). Set `expectedExitCode: 1` only when the step should fail. Don't reset the action's exit code.
+
+- Use [testInputs](main-missing-private-key.test.js) for validation without API requests. `messageOnly` keeps error output free of stack traces.
+- Use [test](main-enterprise-only-success.test.js) for the main step with mocked requests. Installation lookup and token creation succeed by default. Use `setup` to [queue an error before a retry](main-enterprise-fail-response.test.js) or [override token creation](main-oidc-401-access-token.test.js).
+- Use [testPost](post-token-set.test.js) for token revocation. Set `revokeStatus` when you expect a revocation request.
+- Override environment defaults in `env`. Use `undefined` to unset a variable. Keep side effects inside `setup` so importing the file doesn't change the runner.
 
 ### OIDC scenarios
 
-- To authenticate with GitHub Actions OIDC instead of a private key, pass `OIDC_ENV` to `test()`, as in [main-oidc-token-permissions-set.test.js](main-oidc-token-permissions-set.test.js).
+- To authenticate with GitHub Actions OIDC instead of a private key, use `OIDC_ENV` in `env`, as in [the OIDC permissions scenario](main-oidc-token-permissions-set.test.js).
 - Use `OIDC_JWT_ENV` for a mock token with decodable claims, or `OIDC_OWNER_ENV` for the same token with an explicit owner.

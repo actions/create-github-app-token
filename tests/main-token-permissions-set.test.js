@@ -1,7 +1,9 @@
+// The action requests write access to issues and read access to pull requests.
 import { test } from "./main.js";
 
-// Verify `main` successfully sets permissions
-await test(() => {
-  process.env["INPUT_PERMISSION-ISSUES"] = `write`;
-  process.env["INPUT_PERMISSION-PULL-REQUESTS"] = `read`;
+export default await test(import.meta, {
+  env: {
+    "INPUT_PERMISSION-ISSUES": "write",
+    "INPUT_PERMISSION-PULL-REQUESTS": "read",
+  },
 });
