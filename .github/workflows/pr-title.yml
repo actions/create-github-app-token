@@ -1,0 +1,29 @@
+name: Validate pull request title
+
+on:
+  pull_request:
+    branches: [main, beta, "*.x"]
+    types: [opened, edited, reopened, synchronize]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  conventional-commits:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR title
+        shell: node {0}
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          // Keep in sync with https://github.com/actions/create-github-app-token/rules/29945864
+          const pattern = /^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([\w.-]+\))?!?: [\w ]/;
+          if (!pattern.test(process.env.PR_TITLE)) {
+            console.log("::error::Edit the PR title to follow the Conventional Commits format.");
+            process.exitCode = 1;
+          }
