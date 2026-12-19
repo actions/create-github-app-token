@@ -1,10 +1,8 @@
 import { readdirSync } from "node:fs";
-import { execFile } from "node:child_process";
-import { promisify, stripVTControlCharacters } from "node:util";
+import { spawnSync } from "node:child_process";
+import { stripVTControlCharacters } from "node:util";
 
 import { snapshot, test } from "node:test";
-
-const execFileAsync = promisify(execFile);
 
 // Serialize strings as-is so multiline output is human-readable in snapshots
 snapshot.setDefaultSnapshotSerializers([
@@ -45,21 +43,17 @@ for (const file of testFiles) {
       NODE_USE_ENV_PROXY,
       ...env
     } = process.env;
-    let stderr, stdout;
-    try {
-      // Omit stack traces so snapshots don't change with Node.js or dependency updates
-      ({ stderr, stdout } = await execFileAsync(
-        "node",
-        ["--stack-trace-limit=0", `tests/${file}`],
-        { env },
-      ));
-    } catch (error) {
-      if (!(error instanceof Error) || !("stderr" in error) || !("stdout" in error)) {
-        throw error;
-      }
+    // Omit stack traces so snapshots don't change with Node.js or dependency updates
+    const { error, status, stderr, stdout } = spawnSync(
+      process.execPath,
+      ["--stack-trace-limit=0", `tests/${file}`],
+      { env, encoding: "utf8" },
+    );
+    if (error) throw error;
 
-      ({ stderr, stdout } = error);
-    }
+    await t.test("exit code", (t) => {
+      t.assert.strictEqual(status, file.endsWith(".fails.test.js") ? 1 : 0);
+    });
     const trimmedStderr = stripVTControlCharacters(stderr).replace(/\r?\n$/, "");
     const trimmedStdout = stripVTControlCharacters(stdout).replace(/\r?\n$/, "");
 

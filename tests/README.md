@@ -30,9 +30,14 @@ node --test --test-update-snapshots tests/index.js
 
 ## How to add a new test
 
-We have tests both for the `main.js` and `post.js` scripts.
+For both `main.js` and `post.js`, the runner checks the exit code separately from the output snapshots. Name the file according to how the action should exit:
 
-- If you do not expect an error, take [main-token-permissions-set.test.js](main-token-permissions-set.test.js) as a starting point.
-- If your test has an expected error, take [main-missing-client-and-app-id.test.js](main-missing-client-and-app-id.test.js) as a starting point.
+- Success (exit code `0`): [main-token-permissions-set.test.js](main-token-permissions-set.test.js)
+- Failure (exit code `1`): [main-missing-client-and-app-id.fails.test.js](main-missing-client-and-app-id.fails.test.js)
+
+Use `.fails.test.js` only when the action should fail, not when it recovers from an error. Don't reset the action's exit code.
+
+### OIDC scenarios
+
 - To authenticate with GitHub Actions OIDC instead of a private key, pass `OIDC_ENV` to `test()`, as in [main-oidc-token-permissions-set.test.js](main-oidc-token-permissions-set.test.js).
 - Use `OIDC_JWT_ENV` for a mock token with decodable claims, or `OIDC_OWNER_ENV` for the same token with an explicit owner.

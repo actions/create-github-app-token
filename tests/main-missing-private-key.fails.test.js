@@ -2,8 +2,7 @@ import { DEFAULT_ENV } from "./main.js";
 
 for (const [key, value] of Object.entries({
   ...DEFAULT_ENV,
-  "INPUT_CLIENT-ID": "",
-  "INPUT_APP-ID": "",
+  "INPUT_PRIVATE-KEY": "",
 })) {
   process.env[key] = value;
 }
@@ -14,7 +13,9 @@ for (const [key, value] of Object.entries({
 const _error = console.error;
 console.error = (err) => _error(err?.message ?? err);
 
-// Verify `main` exits with an error when neither `client-id` nor `app-id` is set.
+delete process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
+delete process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+
+// Verify a missing private-key without OIDC permissions produces an actionable error.
 const { default: promise } = await import("../main.js");
 await promise;
-process.exitCode = 0;

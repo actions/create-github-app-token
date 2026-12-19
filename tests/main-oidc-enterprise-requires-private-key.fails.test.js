@@ -14,4 +14,3 @@ console.error = (err) => _error(err?.message ?? err);
 // Verify `main` exits with an error when OIDC authentication is used with the `enterprise` input.
 const { default: promise } = await import("../main.js");
 await promise;
-process.exitCode = 0;

@@ -1,4 +1,5 @@
-process.env["INPUT_GITHUB-API-URL"] = "https://api.github.com";
+process.env.GITHUB_REPOSITORY = "actions/create-github-app-token";
+process.env.GITHUB_REPOSITORY_OWNER = "actions";
 process.env.HTTPS_PROXY = "http://127.0.0.1:3128";
 
 const originalConsoleError = console.error;
@@ -8,6 +9,5 @@ console.error = (...args) => {
   );
 };
 
-await import("../post.js");
-await new Promise((resolve) => setImmediate(resolve));
-process.exitCode = 0;
+const { default: promise } = await import("../main.js");
+await promise;
