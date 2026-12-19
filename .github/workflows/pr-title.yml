@@ -1,4 +1,4 @@
-name: Validate pull request title
+name: Validate PR title
 
 on:
   pull_request:
