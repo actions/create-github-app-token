@@ -1,11 +1,9 @@
-import { DEFAULT_ENV, test } from "./main.js";
-
 // Verify `main` falls back to `app-id` when `client-id` is not set
-await test(
-  () => {},
-  {
-    ...DEFAULT_ENV,
+import { test } from "./main.js";
+
+export default await test(import.meta, {
+  env: {
     "INPUT_CLIENT-ID": "",
     "INPUT_APP-ID": "123456",
-  }
-);
+  },
+});

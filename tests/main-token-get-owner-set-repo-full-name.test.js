@@ -1,8 +1,10 @@
-import { test } from "./main.js";
+// A full repository name matching the owner scopes the token to that repository.
+import { DEFAULT_ENV, test } from "./main.js";
 
-// Verify `main` successfully obtains a token when the `owner` and `repositories` inputs are set, and `repositories` contains a full repository name.
-await test(() => {
-  process.env.INPUT_OWNER = process.env.GITHUB_REPOSITORY_OWNER;
-  process.env.INPUT_REPOSITORIES = process.env.GITHUB_REPOSITORY;
+export default await test(import.meta, {
+  env: {
+    INPUT_OWNER: DEFAULT_ENV.GITHUB_REPOSITORY_OWNER,
+    INPUT_REPOSITORIES: DEFAULT_ENV.GITHUB_REPOSITORY,
+  },
 });
 

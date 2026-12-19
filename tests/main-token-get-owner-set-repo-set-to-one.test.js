@@ -1,8 +1,9 @@
-import { test } from "./main.js";
+// An explicit owner and one repository name limit the token to that repository.
+import { DEFAULT_ENV, REPO_NAME, test } from "./main.js";
 
-// Verify `main` successfully obtains a token when the `owner` and `repositories` inputs are set (and the latter is a single repo).
-await test(() => {
-  process.env.INPUT_OWNER = process.env.GITHUB_REPOSITORY_OWNER;
-  const currentRepoName = process.env.GITHUB_REPOSITORY.split("/")[1];
-  process.env.INPUT_REPOSITORIES = currentRepoName;
+export default await test(import.meta, {
+  env: {
+    INPUT_OWNER: DEFAULT_ENV.GITHUB_REPOSITORY_OWNER,
+    INPUT_REPOSITORIES: REPO_NAME,
+  },
 });
