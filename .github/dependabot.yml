@@ -1,33 +1,30 @@
 version: 2
+
 updates:
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:
-      interval: 'monthly'
+      interval: 'quarterly'
     groups:
-      production-dependencies:
+      production-major:
         dependency-type: 'production'
-        update-types:
-          - minor
-          - patch
+        update-types: ['major']
+      production-minor-and-patch:
+        dependency-type: 'production'
+        update-types: ['minor', 'patch']
       development-dependencies:
         dependency-type: 'development'
-        update-types:
-          - minor
-          - patch
     commit-message:
-      prefix: 'fix'
-      prefix-development: 'build'
-      include: 'scope'
+      prefix: 'deps'
+      prefix-development: 'build(deps-dev)'
+
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
-      interval: 'monthly'
+      interval: 'quarterly'
     groups:
       github-actions:
-        update-types:
-          - minor
-          - patch
+        patterns: ['*']
     commit-message:
       prefix: 'ci'
       include: 'scope'
