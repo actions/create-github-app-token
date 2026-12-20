@@ -6,7 +6,6 @@ on:
       - main
       - beta
   pull_request:
-  merge_group:
   workflow_dispatch:
 
 concurrency:
