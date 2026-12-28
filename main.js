@@ -66,12 +66,14 @@ export default run().catch((error) => {
     core.info(JSON.stringify(error.oidcClaims, null, 2));
     core.endGroup();
 
-    // Keep both groups on stdout so the runner can't interleave their contents.
+    message = `HTTP ${error.status}: ${error.message}\nCheck whether the ${claimsGroup} in the step log match any of your GitHub App's trust policies.`;
+  }
+
+  if (error.request || error.oidcClaims) {
+    // Keep diagnostics and the final annotation on stdout in log order.
     core.startGroup("Error details");
     console.log(error);
     core.endGroup();
-
-    message = `HTTP ${error.status}: ${error.message}\nCheck whether the ${claimsGroup} in the step log match any of your GitHub App's trust policies.`;
   } else {
     console.error(error);
   }
