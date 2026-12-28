@@ -76,7 +76,8 @@ exports[`main-enterprise-fail-response.test.js > stderr 1`] = `
 
 exports[`main-enterprise-fail-response.test.js > stdout 1`] = `
 Creating enterprise installation token for enterprise "test-enterprise".
-Failed to create token for enterprise "test-enterprise" (attempt 1): GitHub API not available
+Retrying token creation for enterprise "test-enterprise" after attempt 1: GitHub API not available
+Created token for enterprise "test-enterprise" on attempt 2.
 ::add-mask::ghs_16C7e42F292c6912E7710c838347Ae178B4a
 
 ::set-output name=token::ghs_16C7e42F292c6912E7710c838347Ae178B4a
@@ -99,7 +100,6 @@ exports[`main-enterprise-installation-not-found.test.js > stderr 1`] = `
 
 exports[`main-enterprise-installation-not-found.test.js > stdout 1`] = `
 Creating enterprise installation token for enterprise "test-enterprise".
-Failed to create token for enterprise "test-enterprise" (attempt 1): No enterprise installation found matching the enterprise slug "test-enterprise".
 ::error::No enterprise installation found matching the enterprise slug "test-enterprise".
 --- REQUESTS ---
 GET /enterprises/test-enterprise/installation
@@ -289,6 +289,15 @@ GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
 `;
 
 exports[`main-oidc-401-invalid-json.test.js > stderr 1`] = `
+
+`;
+
+exports[`main-oidc-401-invalid-json.test.js > stdout 1`] = `
+Input 'repositories' is not set. Creating token for all repositories owned by smockle.
+No 'private-key' provided; authenticating with GitHub Actions OIDC.
+::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
+::add-mask::eyJhbGciOiJSUzI1NiJ9.bm90IEpTT04.test-signature
+::group::Error details
 [RequestError [HttpError]: Unauthorized] {
   status: 401,
   request: {
@@ -309,14 +318,7 @@ exports[`main-oidc-401-invalid-json.test.js > stderr 1`] = `
   },
   [cause]: undefined
 }
-`;
-
-exports[`main-oidc-401-invalid-json.test.js > stdout 1`] = `
-Input 'repositories' is not set. Creating token for all repositories owned by smockle.
-No 'private-key' provided; authenticating with GitHub Actions OIDC.
-::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
-::add-mask::eyJhbGciOiJSUzI1NiJ9.bm90IEpTT04.test-signature
-Failed to create token for "smockle" (attempt 1): Unauthorized
+::endgroup::
 ::error::Unauthorized
 --- OIDC REQUESTS ---
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
@@ -325,6 +327,15 @@ GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
 `;
 
 exports[`main-oidc-401-malformed-token.test.js > stderr 1`] = `
+
+`;
+
+exports[`main-oidc-401-malformed-token.test.js > stdout 1`] = `
+Input 'repositories' is not set. Creating token for all repositories owned by smockle.
+No 'private-key' provided; authenticating with GitHub Actions OIDC.
+::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
+::add-mask::not-a-jwt
+::group::Error details
 [RequestError [HttpError]: Unauthorized] {
   status: 401,
   request: {
@@ -345,14 +356,7 @@ exports[`main-oidc-401-malformed-token.test.js > stderr 1`] = `
   },
   [cause]: undefined
 }
-`;
-
-exports[`main-oidc-401-malformed-token.test.js > stdout 1`] = `
-Input 'repositories' is not set. Creating token for all repositories owned by smockle.
-No 'private-key' provided; authenticating with GitHub Actions OIDC.
-::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
-::add-mask::not-a-jwt
-Failed to create token for "smockle" (attempt 1): Unauthorized
+::endgroup::
 ::error::Unauthorized
 --- OIDC REQUESTS ---
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
@@ -361,6 +365,15 @@ GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
 `;
 
 exports[`main-oidc-401-non-object.test.js > stderr 1`] = `
+
+`;
+
+exports[`main-oidc-401-non-object.test.js > stdout 1`] = `
+Input 'repositories' is not set. Creating token for all repositories owned by smockle.
+No 'private-key' provided; authenticating with GitHub Actions OIDC.
+::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
+::add-mask::eyJhbGciOiJSUzI1NiJ9.W10.test-signature
+::group::Error details
 [RequestError [HttpError]: Unauthorized] {
   status: 401,
   request: {
@@ -381,14 +394,7 @@ exports[`main-oidc-401-non-object.test.js > stderr 1`] = `
   },
   [cause]: undefined
 }
-`;
-
-exports[`main-oidc-401-non-object.test.js > stdout 1`] = `
-Input 'repositories' is not set. Creating token for all repositories owned by smockle.
-No 'private-key' provided; authenticating with GitHub Actions OIDC.
-::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
-::add-mask::eyJhbGciOiJSUzI1NiJ9.W10.test-signature
-Failed to create token for "smockle" (attempt 1): Unauthorized
+::endgroup::
 ::error::Unauthorized
 --- OIDC REQUESTS ---
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
@@ -397,6 +403,15 @@ GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
 `;
 
 exports[`main-oidc-403.test.js > stderr 1`] = `
+
+`;
+
+exports[`main-oidc-403.test.js > stdout 1`] = `
+Input 'repositories' is not set. Creating token for all repositories owned by smockle.
+No 'private-key' provided; authenticating with GitHub Actions OIDC.
+::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
+::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
+::group::Error details
 [RequestError [HttpError]: Forbidden] {
   status: 403,
   request: {
@@ -417,14 +432,7 @@ exports[`main-oidc-403.test.js > stderr 1`] = `
   },
   [cause]: undefined
 }
-`;
-
-exports[`main-oidc-403.test.js > stdout 1`] = `
-Input 'repositories' is not set. Creating token for all repositories owned by smockle.
-No 'private-key' provided; authenticating with GitHub Actions OIDC.
-::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
-::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
-Failed to create token for "smockle" (attempt 1): Forbidden
+::endgroup::
 ::error::Forbidden
 --- OIDC REQUESTS ---
 GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
@@ -472,6 +480,88 @@ The 'client-id' input is required for OIDC authentication. The deprecated 'app-i
 
 exports[`main-oidc-missing-client-id.test.js > stdout 1`] = `
 ::error::The 'client-id' input is required for OIDC authentication. The deprecated 'app-id' input is only supported with 'private-key'.
+`;
+
+exports[`main-oidc-retry-exhausted.test.js > stderr 1`] = `
+
+`;
+
+exports[`main-oidc-retry-exhausted.test.js > stdout 1`] = `
+Input 'repositories' is not set. Creating token for all repositories owned by smockle.
+No 'private-key' provided; authenticating with GitHub Actions OIDC.
+::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
+::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
+Retrying token creation for "smockle" after attempt 1: GitHub API not available
+Retrying token creation for "smockle" after attempt 2: GitHub API not available
+Retrying token creation for "smockle" after attempt 3: GitHub API not available
+::group::Error details
+[RequestError [HttpError]: GitHub API not available] {
+  status: 500,
+  request: {
+    method: 'POST',
+    url: 'https://api.github.com/app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef',
+    headers: {
+      accept: 'application/vnd.github.v3+json',
+      'user-agent': 'actions/create-github-app-token',
+      authorization: 'Bearer [REDACTED]'
+    }
+  },
+  response: {
+    url: 'https://api.github.com/app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef',
+    status: 500,
+    headers: {},
+    data: 'GitHub API not available'
+  },
+  [cause]: undefined
+}
+::endgroup::
+::error::GitHub API not available
+--- OIDC REQUESTS ---
+GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
+--- REQUESTS ---
+GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
+POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
+null
+GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
+POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
+null
+GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
+POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
+null
+GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
+POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
+null
+`;
+
+exports[`main-oidc-retry-success.test.js > stderr 1`] = `
+
+`;
+
+exports[`main-oidc-retry-success.test.js > stdout 1`] = `
+Input 'repositories' is not set. Creating token for all repositories owned by smockle.
+No 'private-key' provided; authenticating with GitHub Actions OIDC.
+::debug::ID token url is http://127.0.0.1:<port>/token?api-version=2.0&audience=https%253A%252F%252Fgithub.com%252Flogin%252Foauth
+::add-mask::eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjdGlvbnMvY3JlYXRlLWdpdGh1Yi1hcHAtdG9rZW46cmVmOnJlZnMvaGVhZHMvbWFpbiIsImF1ZCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9sb2dpbi9vYXV0aCIsInJlcG9zaXRvcnkiOiJhY3Rpb25zL2NyZWF0ZS1naXRodWItYXBwLXRva2VuIn0.test-signature
+Retrying token creation for "smockle" after attempt 1: GitHub API not available
+Created token for "smockle" on attempt 2.
+::add-mask::ghs_16C7e42F292c6912E7710c838347Ae178B4a
+
+::set-output name=token::ghs_16C7e42F292c6912E7710c838347Ae178B4a
+
+::set-output name=installation-id::123456
+
+::set-output name=app-slug::github-actions
+::save-state name=token::ghs_16C7e42F292c6912E7710c838347Ae178B4a
+::save-state name=expiresAt::2016-07-11T22:14:10Z
+--- OIDC REQUESTS ---
+GET /token?api-version=2.0&audience=https%3A%2F%2Fgithub.com%2Flogin%2Foauth
+--- REQUESTS ---
+GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
+POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
+null
+GET /users/smockle/installation?client_id=Iv1.0123456789abcdef
+POST /app/installations/123456/access_tokens?client_id=Iv1.0123456789abcdef
+null
 `;
 
 exports[`main-oidc-token-permissions-set.test.js > stderr 1`] = `
@@ -554,6 +644,12 @@ POST /app/installations/123456/access_tokens
 `;
 
 exports[`main-token-get-owner-set-client-error.test.js > stderr 1`] = `
+
+`;
+
+exports[`main-token-get-owner-set-client-error.test.js > stdout 1`] = `
+Input 'repositories' is not set. Creating token for all repositories owned by smockle.
+::group::Error details
 [RequestError [HttpError]: Forbidden] {
   status: 403,
   request: {
@@ -574,11 +670,7 @@ exports[`main-token-get-owner-set-client-error.test.js > stderr 1`] = `
   },
   [cause]: undefined
 }
-`;
-
-exports[`main-token-get-owner-set-client-error.test.js > stdout 1`] = `
-Input 'repositories' is not set. Creating token for all repositories owned by smockle.
-Failed to create token for "smockle" (attempt 1): Forbidden
+::endgroup::
 ::error::Forbidden
 --- REQUESTS ---
 GET /users/smockle/installation
@@ -590,7 +682,8 @@ exports[`main-token-get-owner-set-fail-response.test.js > stderr 1`] = `
 
 exports[`main-token-get-owner-set-fail-response.test.js > stdout 1`] = `
 Input 'repositories' is not set. Creating token for all repositories owned by smockle.
-Failed to create token for "smockle" (attempt 1): GitHub API not available
+Retrying token creation for "smockle" after attempt 1: GitHub API not available
+Created token for "smockle" on attempt 2.
 ::add-mask::ghs_16C7e42F292c6912E7710c838347Ae178B4a
 
 ::set-output name=token::ghs_16C7e42F292c6912E7710c838347Ae178B4a
@@ -635,7 +728,8 @@ exports[`main-token-get-owner-set-repo-fail-response.test.js > stderr 1`] = `
 exports[`main-token-get-owner-set-repo-fail-response.test.js > stdout 1`] = `
 Inputs 'owner' and 'repositories' are set. Creating token for the following repositories:
 - actions/failed-repo
-Failed to create token for "actions/failed-repo" (attempt 1): GitHub API not available
+Retrying token creation for "actions/failed-repo" after attempt 1: GitHub API not available
+Created token for "actions/failed-repo" on attempt 2.
 ::add-mask::ghs_16C7e42F292c6912E7710c838347Ae178B4a
 
 ::set-output name=token::ghs_16C7e42F292c6912E7710c838347Ae178B4a
@@ -689,7 +783,8 @@ exports[`main-token-get-owner-set-repo-network-error.test.js > stderr 1`] = `
 exports[`main-token-get-owner-set-repo-network-error.test.js > stdout 1`] = `
 Inputs 'owner' and 'repositories' are set. Creating token for the following repositories:
 - actions/network-repo
-Failed to create token for "actions/network-repo" (attempt 1): fetch failed
+Retrying token creation for "actions/network-repo" after attempt 1: fetch failed
+Created token for "actions/network-repo" on attempt 2.
 ::add-mask::ghs_16C7e42F292c6912E7710c838347Ae178B4a
 
 ::set-output name=token::ghs_16C7e42F292c6912E7710c838347Ae178B4a

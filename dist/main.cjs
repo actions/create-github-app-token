@@ -24150,10 +24150,23 @@ async function main(clientId, privateKey, enterprise, owner, repositories, permi
     core.info("No 'private-key' provided; authenticating with GitHub Actions OIDC.");
   }
   const auth5 = privateKey ? createAppAuth2({ appId: clientId, privateKey, request: request2 }) : await createOidcAuth(clientId, core, request2);
-  const { authentication, installationId, appSlug } = await pRetry(
-    () => getTokenFromTarget(request2, auth5, target, permissions),
-    createTokenRetryOptions(core, getTokenRetryDescription(target))
-  );
+  const targetDescription = getTokenRetryDescription(target);
+  const { authentication, installationId, appSlug } = await pRetry(async (attemptNumber) => {
+    const result = await getTokenFromTarget(request2, auth5, target, permissions);
+    if (attemptNumber > 1) {
+      core.info(`Created token for ${targetDescription} on attempt ${attemptNumber}.`);
+    }
+    return result;
+  }, {
+    retries: 3,
+    shouldRetry: ({ error: error2, attemptNumber }) => {
+      if (!(error2.status >= 500 || isNetworkError(error2))) return false;
+      core.info(
+        `Retrying token creation for ${targetDescription} after attempt ${attemptNumber}: ${error2.message}`
+      );
+      return true;
+    }
+  });
   core.setSecret(authentication.token);
   core.setOutput("token", authentication.token);
   core.setOutput("installation-id", installationId);
@@ -24262,18 +24275,6 @@ function getTokenFromTarget(request2, auth5, target, permissions) {
     default:
       throw new Error(`Unsupported installation target type: ${target.type}`);
   }
-}
-function createTokenRetryOptions(core, targetDescription) {
-  return {
-    shouldRetry: ({ error: error2 }) => error2.status >= 500 || isNetworkError(error2),
-    onFailedAttempt: (context) => {
-      if (context.error.oidcClaims) return;
-      core.info(
-        `Failed to create token for ${targetDescription} (attempt ${context.attemptNumber}): ${context.error.message}`
-      );
-    },
-    retries: 3
-  };
 }
 async function createInstallationAuthResult(auth5, installation, permissions, options = {}) {
   const authentication = await auth5({
@@ -24403,11 +24404,13 @@ var main_default = run().catch((error2) => {
     startGroup(claimsGroup);
     info(JSON.stringify(error2.oidcClaims, null, 2));
     endGroup();
+    message = `HTTP ${error2.status}: ${error2.message}
+Check whether the ${claimsGroup} in the step log match any of your GitHub App's trust policies.`;
+  }
+  if (error2.request || error2.oidcClaims) {
     startGroup("Error details");
     console.log(error2);
     endGroup();
-    message = `HTTP ${error2.status}: ${error2.message}
-Check whether the ${claimsGroup} in the step log match any of your GitHub App's trust policies.`;
   } else {
     console.error(error2);
   }
